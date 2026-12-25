@@ -1,0 +1,4623 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KYN48 web jeketi</title>
+  <link rel="icon" type="image/jpeg" href="https://i.imgur.com/oy4otJa.jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #09090d;
+      --bg-surface: #13131b;
+      --bg-surface-hover: #1c1c28;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-pink: rgba(233, 30, 99, 0.45);
+      --pink-primary: #e91e63;
+      --pink-neon: #ff2e7e;
+      --pink-soft: #ff6b9d;
+      --pink-glow: rgba(233, 30, 99, 0.35);
+      --text-main: #f8f9fa;
+      --text-muted: #9ca3af;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-main);
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(233, 30, 99, 0.16) 0%, transparent 40%),
+        radial-gradient(circle at 85% 15%, rgba(255, 46, 126, 0.1) 0%, transparent 35%),
+        radial-gradient(circle at 50% 100%, rgba(233, 30, 99, 0.08) 0%, transparent 45%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding-bottom: 92px;
+    }
+
+    /* === INTRO (FULL VIDEO SAJA, TANPA LOGO/TOMBOL SKIP) === */
+    #intro-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 20000;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #intro-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* === BACKGROUND FOTO OSHI === */
+    #oshi-bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      display: none;
+      pointer-events: none;
+    }
+
+    #oshi-bg-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: rgba(5, 5, 10, 0.64);
+      display: none;
+      pointer-events: none;
+    }
+
+    body.has-oshi-bg #oshi-bg-layer,
+    body.has-oshi-bg #oshi-bg-overlay {
+      display: block;
+    }
+
+    body.has-oshi-bg .home-tile,
+    body.has-oshi-bg .card,
+    body.has-oshi-bg .live-card,
+    body.has-oshi-bg .media-card,
+    body.has-oshi-bg .member,
+    body.has-oshi-bg .news-hero,
+    body.has-oshi-bg .news-item {
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .bg-oshi-btn {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 105, 180, 0.38);
+      color: #fff;
+      font-size: 1.05rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      position: relative;
+      z-index: 60;
+    }
+
+    #oshi-bg-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 15000;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    #oshi-bg-modal.open {
+      display: flex;
+    }
+
+    .oshi-bg-sheet {
+      width: 100%;
+      max-width: 360px;
+      background: #14141e;
+      border: 1px solid var(--border-pink);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65);
+    }
+
+    .oshi-bg-sheet h3 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 2px;
+    }
+
+    .oshi-bg-link-input {
+      width: 100%;
+      background: var(--bg-surface);
+      color: #fff;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      padding: 9px 14px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      outline: none;
+    }
+
+    .oshi-bg-link-input:focus {
+      border-color: var(--border-pink);
+    }
+
+    #oshi-bg-msg {
+      font-size: 0.76rem;
+      color: #fca5a5;
+      min-height: 16px;
+    }
+
+    /* === BERANDA STATIS === */
+    #home-view {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 16px 32px;
+      display: block;
+    }
+
+    .home-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo-img {
+      width: 58px;
+      height: 58px;
+      min-width: 58px;
+      min-height: 58px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #ff2d78;
+      box-shadow: 0 0 18px rgba(255, 45, 120, 0.6);
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .brand-text h1 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      line-height: 1.15;
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .brand-title-main {
+      background: linear-gradient(90deg, #ff2e7e 0%, #c026d3 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .brand-title-sub {
+      color: #ffffff;
+      -webkit-text-fill-color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .brand-subtitle {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      background: rgba(233, 30, 99, 0.12);
+      border: 1px solid rgba(233, 30, 99, 0.3);
+      color: var(--pink-soft);
+      font-size: 0.72rem;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--pink-neon);
+      box-shadow: 0 0 8px var(--pink-neon);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .home-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .home-tile {
+      background: linear-gradient(180deg, rgba(24, 24, 34, 0.9) 0%, rgba(18, 18, 26, 0.92) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: #fff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+      text-align: center;
+    }
+
+    .home-tile:hover {
+      border-color: var(--border-pink);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45), 0 0 18px rgba(233, 30, 99, 0.16);
+    }
+
+    .home-tile:active {
+      transform: scale(0.97);
+    }
+
+    .home-tile-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: rgba(233, 30, 99, 0.14);
+      border: 1px solid rgba(233, 30, 99, 0.32);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.55rem;
+    }
+
+    .home-tile-sub {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    /* === HALAMAN FITUR FULL LAYAR === */
+    #feature-view {
+      display: none;
+      min-height: 100vh;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(9, 9, 13, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 16px;
+    }
+
+    .feature-header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .feature-back-btn {
+      padding: 8px 14px;
+      font-size: 0.84rem;
+      background: rgba(233, 30, 99, 0.14);
+      border: 1px solid rgba(233, 30, 99, 0.35);
+      color: #fff;
+      border-radius: var(--radius-pill);
+    }
+
+    #feature-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #fff;
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .app-shell {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    button {
+      font-family: inherit;
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      outline: none;
+    }
+
+    button:hover {
+      background: var(--bg-surface-hover);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    button.aktif {
+      background: linear-gradient(135deg, var(--pink-primary), var(--pink-neon));
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 16px var(--pink-glow);
+    }
+
+    #filter {
+      margin-bottom: 14px;
+      display: none;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    #filter button {
+      padding: 7px 14px;
+      font-size: 0.78rem;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+    }
+
+    #filter button.aktif {
+      background: rgba(233, 30, 99, 0.18);
+      color: #ff85b3;
+      border-color: var(--border-pink);
+      box-shadow: none;
+    }
+
+    #player:not(:empty) {
+      margin-bottom: 18px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: #000;
+      border: 1px solid var(--border-pink);
+    }
+
+    video {
+      width: 100%;
+      display: block;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border: 0;
+    }
+
+    #list {
+      min-height: 200px;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    /* === SKELETON === */
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    .skeleton-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .skeleton-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .skeleton-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+
+    .skeleton-box {
+      border-radius: 10px;
+      background: linear-gradient(90deg, #1a1a25 25%, #262636 50%, #1a1a25 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite linear;
+    }
+
+    .skeleton-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      margin-bottom: 10px;
+    }
+
+    .skeleton-line {
+      height: 12px;
+      margin-bottom: 7px;
+      width: 85%;
+    }
+
+    .skeleton-line.short {
+      width: 55%;
+      margin-bottom: 0;
+    }
+
+    /* === CARD UMUM === */
+    .card {
+      background: linear-gradient(180deg, rgba(24, 24, 34, 0.9) 0%, rgba(18, 18, 26, 0.93) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      transition: var(--transition);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .card:hover {
+      border-color: var(--border-pink);
+    }
+
+    .card img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: var(--radius-md);
+      object-fit: cover;
+      background: #0e0e14;
+      margin-bottom: 10px;
+    }
+
+    .card h3 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 4px;
+      line-height: 1.35;
+    }
+
+    .card p {
+      font-size: 0.85rem;
+      color: #d1d5db;
+      margin-bottom: 4px;
+    }
+
+    .card a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--pink-soft);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(233, 30, 99, 0.12);
+      border: 1px solid rgba(233, 30, 99, 0.25);
+    }
+
+    /* === GRID 2 KOLOM (IDN LIVE, REPLAY, YOUTUBE, TIKTOK) === */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .live-card {
+      background: linear-gradient(180deg, rgba(24, 24, 34, 0.9) 0%, rgba(18, 18, 26, 0.93) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .live-card.multi-selected {
+      border-color: var(--pink-neon);
+      box-shadow: 0 0 18px rgba(255, 46, 126, 0.45);
+    }
+
+    .live-thumb-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      background: #0e0e14;
+      overflow: hidden;
+    }
+
+    .live-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .live-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      background: rgba(220, 38, 38, 0.92);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .live-badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #fff;
+      animation: pulse 1.2s infinite;
+    }
+
+    .live-card-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .live-card-name {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .live-card-title {
+      font-size: 0.76rem;
+      color: #d1d5db;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .live-card-viewers {
+      font-size: 0.72rem;
+      color: var(--pink-soft);
+      font-weight: 600;
+    }
+
+    .live-btn-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .live-btn-row > * {
+      flex: 1 1 80px;
+      padding: 7px 10px;
+      font-size: 0.74rem;
+      text-align: center;
+      text-decoration: none;
+      border-radius: var(--radius-pill);
+    }
+
+    .live-btn-row a {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-subtle);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .media-card {
+      background: linear-gradient(180deg, rgba(24, 24, 34, 0.9) 0%, rgba(18, 18, 26, 0.93) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: var(--transition);
+    }
+
+    .media-card:hover {
+      border-color: var(--border-pink);
+    }
+
+    .media-thumb-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #0e0e14;
+      overflow: hidden;
+    }
+
+    .media-thumb-wrap.portrait {
+      aspect-ratio: 9 / 14;
+    }
+
+    .media-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .media-label {
+      position: absolute;
+      bottom: 6px;
+      right: 6px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.78);
+      color: #fff;
+      font-size: 0.66rem;
+      font-weight: 700;
+    }
+
+    .media-card-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .media-card-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .media-card-meta {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* === MEMBER 3 KOLOM + SEARCH STICKY === */
+    .member-search-bar {
+      position: sticky;
+      top: 62px;
+      z-index: 30;
+      background: rgba(9, 9, 13, 0.92);
+      padding: 8px 0 12px;
+      margin-bottom: 6px;
+    }
+
+    .member-search-input {
+      width: 100%;
+      background: var(--bg-surface);
+      color: #fff;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .member-search-input:focus {
+      border-color: var(--border-pink);
+    }
+
+    .grid-member {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .member {
+      background: linear-gradient(180deg, rgba(22, 22, 33, 0.9) 0%, rgba(17, 17, 25, 0.93) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 8px 8px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .member:hover {
+      border-color: var(--border-pink);
+    }
+
+    .member img {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      object-position: top center;
+      border-radius: var(--radius-md);
+      background: #0d0d13;
+      margin-bottom: 8px;
+    }
+
+    .member b {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* === BERITA HERO + LIST === */
+    .news-hero {
+      background: linear-gradient(180deg, rgba(24, 24, 34, 0.9) 0%, rgba(18, 18, 26, 0.93) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .news-hero img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      display: block;
+      background: #0e0e14;
+    }
+
+    .news-hero-body {
+      padding: 14px;
+    }
+
+    .news-hero-body h3 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .news-item {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      background: linear-gradient(180deg, rgba(24, 24, 34, 0.9) 0%, rgba(18, 18, 26, 0.93) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      margin-bottom: 10px;
+      text-decoration: none;
+      color: #fff;
+    }
+
+    .news-item img {
+      width: 88px;
+      height: 66px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: #0e0e14;
+    }
+
+    .news-item-body {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .news-item-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* === THEATER LINEUP === */
+    .theater-lineup-panel {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .theater-lineup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .theater-lineup-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+    }
+
+    .theater-lineup-item img {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: top center;
+      margin: 0;
+      border: 1px solid var(--border-pink);
+      background: #0e0e14;
+    }
+
+    .theater-lineup-item span {
+      font-size: 0.68rem;
+      color: #e5e7eb;
+      line-height: 1.2;
+    }
+
+    /* === MUSIK TAHAP 3 === */
+    .musik-wrap {
+      background: linear-gradient(160deg, rgba(11, 7, 17, 0.9) 0%, rgba(26, 11, 46, 0.92) 55%, rgba(14, 6, 24, 0.92) 100%);
+      border-radius: 20px;
+      padding: 16px 14px 36px;
+      border: 1px solid rgba(255, 105, 180, 0.18);
+    }
+
+    .musik-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin: 4px 0 12px;
+      background: linear-gradient(90deg, #ff6b9d 0%, #ff2e7e 50%, #b366ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .musik-album-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .musik-album-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 105, 180, 0.28);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .musik-album-card img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    .musik-album-card b {
+      font-size: 0.84rem;
+      color: #fff;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .musik-btn-back {
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, #e91e63, #ff2e7e);
+      color: #fff;
+      border: none;
+    }
+
+    .musik-song-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .musik-song-card.playing {
+      border-color: var(--pink-neon);
+      background: rgba(255, 46, 126, 0.14);
+    }
+
+    .musik-song-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .musik-song-cover {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      object-fit: cover;
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    .musik-song-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .musik-song-info h3 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #fff;
+      margin: 0 0 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .musik-song-card.playing .musik-song-info h3 {
+      color: var(--pink-soft);
+    }
+
+    .musik-song-info p {
+      font-size: 0.76rem;
+      color: #d8b4fe;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .eq-bars {
+      display: none;
+      align-items: flex-end;
+      gap: 2px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .musik-song-card.playing .eq-bars {
+      display: inline-flex;
+    }
+
+    .eq-bars span {
+      width: 3px;
+      background: var(--pink-neon);
+      border-radius: 2px;
+      animation: eqBounce 0.9s infinite ease-in-out;
+    }
+
+    .eq-bars span:nth-child(2) { animation-delay: 0.2s; }
+    .eq-bars span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes eqBounce {
+      0%, 100% { height: 4px; }
+      50% { height: 14px; }
+    }
+
+    .musik-fav-btn {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 105, 180, 0.25);
+      color: #9ca3af;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .musik-fav-btn.is-fav {
+      color: #ff4fa3;
+      border-color: rgba(255, 79, 163, 0.6);
+      background: rgba(255, 46, 126, 0.16);
+    }
+
+    /* MINI PLAYER PERSISTEN DI BAWAH */
+    .musik-bottom-player {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 900;
+      background: rgba(16, 12, 24, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid rgba(255, 105, 180, 0.35);
+      display: none;
+      flex-direction: column;
+    }
+
+    .musik-bottom-player.show {
+      display: flex;
+    }
+
+    .mini-progress-track {
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .mini-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--pink-primary), var(--pink-neon));
+    }
+
+    .mini-player-inner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      cursor: pointer;
+    }
+
+    @keyframes spinCover {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .mini-cover {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--pink-neon);
+      flex-shrink: 0;
+      animation: spinCover 9s linear infinite;
+      animation-play-state: paused;
+      background: #1c1c28;
+    }
+
+    .musik-bottom-player.is-playing .mini-cover {
+      animation-play-state: running;
+    }
+
+    .mini-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .mini-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-artist {
+      font-size: 0.74rem;
+      color: #d8b4fe;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .musik-ctrl-btn {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 105, 180, 0.3);
+      color: #fff;
+      font-size: 0.9rem;
+    }
+
+    .musik-ctrl-btn.play-main {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, #e91e63, #ff2e7e);
+      border-color: transparent;
+    }
+
+    .musik-ctrl-btn.aktif-mode {
+      background: linear-gradient(135deg, #e91e63, #ff4fa3);
+      border-color: #ff85b3;
+    }
+
+    /* FULL SCREEN MUSIC PLAYER */
+    #musik-full-player {
+      position: fixed;
+      inset: 0;
+      z-index: 9500;
+      background: linear-gradient(180deg, #1a0b2e 0%, #09090d 65%);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 22px 32px;
+      overflow-y: auto;
+    }
+
+    #musik-full-player.open {
+      display: flex;
+    }
+
+    .fp-topbar {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .fp-cover {
+      width: min(260px, 70vw);
+      aspect-ratio: 1 / 1;
+      border-radius: 22px;
+      object-fit: cover;
+      box-shadow: 0 18px 46px rgba(233, 30, 99, 0.35);
+      background: #13131b;
+    }
+
+    .fp-meta {
+      text-align: center;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .fp-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .fp-artist {
+      font-size: 0.92rem;
+      color: #d8b4fe;
+    }
+
+    .musik-lyrics-box {
+      width: 100%;
+      max-width: 440px;
+      min-height: 54px;
+      text-align: center;
+      padding: 8px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 105, 180, 0.18);
+    }
+
+    .musik-lyrics-box:empty {
+      display: none;
+    }
+
+    .lyric-active-line {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .lyric-word {
+      color: rgba(180, 180, 195, 0.42);
+    }
+
+    .lyric-word.done {
+      color: #ff4fa3;
+    }
+
+    .lyric-next-line {
+      font-size: 0.78rem;
+      color: rgba(200, 200, 215, 0.65);
+    }
+
+    .musik-progress-wrap {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .musik-time {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      min-width: 36px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .musik-progress {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .musik-progress::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ff4fa3;
+      cursor: pointer;
+    }
+
+    .fp-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .fp-controls .musik-ctrl-btn {
+      width: 42px;
+      height: 42px;
+      font-size: 1.05rem;
+    }
+
+    .fp-controls .musik-ctrl-btn.play-main {
+      width: 58px;
+      height: 58px;
+      font-size: 1.35rem;
+    }
+
+    .musik-mv-btn {
+      padding: 8px 18px;
+      font-size: 0.82rem;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #9ca3af;
+    }
+
+    .musik-mv-btn.aktif-mv {
+      background: linear-gradient(135deg, #e91e63, #ff4fa3);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .musik-mv-msg {
+      font-size: 0.72rem;
+      color: #fca5a5;
+      min-height: 16px;
+      text-align: center;
+    }
+
+    /* === OVERLAY VIDEO & MODAL === */
+    .mv-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: rgba(0, 0, 0, 0.94);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      gap: 12px;
+    }
+
+    .mv-overlay-inner {
+      width: 100%;
+      max-width: 960px;
+      aspect-ratio: 16 / 9;
+      flex-shrink: 0;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8);
+      position: relative;
+    }
+
+    .mv-overlay-inner iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .mv-overlay-close {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      font-size: 1.15rem;
+      z-index: 10002;
+    }
+
+    .overlay-pip-btn {
+      padding: 7px 14px;
+      font-size: 0.8rem;
+      background: rgba(233, 30, 99, 0.25);
+      border: 1px solid rgba(255, 105, 180, 0.45);
+      color: #fff;
+      border-radius: var(--radius-pill);
+    }
+
+    .live-comment-panel {
+      width: 100%;
+      max-width: 960px;
+      flex: 1;
+      min-height: 120px;
+      max-height: 220px;
+      background: rgba(19, 19, 27, 0.95);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .live-comment-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--text-main);
+    }
+
+    .live-comment-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .live-comment-user {
+      font-weight: 700;
+      color: #fff;
+      margin-right: 6px;
+    }
+
+    .live-comment-text {
+      color: #e5e7eb;
+    }
+
+    .live-comment-status {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .live-comment-error {
+      font-size: 0.74rem;
+      color: #fca5a5;
+    }
+
+    /* === TOOLBAR TIKTOK === */
+    .tiktok-toolbar {
+      background: linear-gradient(180deg, rgba(24, 24, 34, 0.95) 0%, rgba(18, 18, 26, 0.98) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tiktok-search-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tiktok-search-input {
+      flex: 1 1 180px;
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      padding: 9px 14px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      outline: none;
+    }
+
+    .tiktok-search-input:focus {
+      border-color: var(--border-pink);
+    }
+
+    .tiktok-members-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .tiktok-members-bar button {
+      padding: 6px 12px;
+      font-size: 0.75rem;
+      flex-shrink: 0;
+    }
+
+    /* === MULTIPLAYER IDN LIVE + PIP MULTI === */
+    #multi-stage-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 12000;
+      background: #000;
+      display: none;
+      flex-direction: column;
+      pointer-events: none;
+    }
+
+    #multi-stage-overlay.active {
+      display: flex;
+      pointer-events: auto;
+    }
+
+    .multi-topbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      background: rgba(12, 12, 18, 0.96);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .multi-topbar button {
+      padding: 6px 12px;
+      font-size: 0.76rem;
+    }
+
+    .multi-grid {
+      flex: 1;
+      display: grid;
+      gap: 4px;
+      padding: 4px;
+      background: #000;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .multi-grid.count-1 {
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr;
+    }
+
+    .multi-grid.count-2 {
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr 1fr;
+    }
+
+    .multi-grid.count-3 {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1.2fr 1fr;
+    }
+
+    .multi-grid.count-3 .multi-tile:first-child {
+      grid-column: 1 / 3;
+    }
+
+    .multi-grid.count-4 {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+    }
+
+    .multi-tile {
+      position: relative;
+      background: #111;
+      border: 2px solid transparent;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      min-width: 0;
+    }
+
+    .multi-tile.sound-on {
+      border-color: var(--pink-neon);
+    }
+
+    .multi-tile video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      aspect-ratio: auto;
+      background: #000;
+    }
+
+    .multi-tile-hud {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 6px 8px;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .multi-tile-name {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #fff;
+      margin-right: auto;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 45%;
+    }
+
+    .multi-tile-btn {
+      padding: 4px 7px;
+      font-size: 0.72rem;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+
+    .multi-tile-vol {
+      width: 56px;
+      accent-color: var(--pink-neon);
+    }
+
+    .multi-tile-status {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 10, 15, 0.9);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: #fca5a5;
+    }
+
+    .multi-select-bar {
+      position: sticky;
+      top: 62px;
+      z-index: 35;
+      background: rgba(19, 19, 27, 0.95);
+      border: 1px solid var(--border-pink);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .app-footer {
+      max-width: 960px;
+      margin: 28px auto 0;
+      padding: 14px 16px;
+      text-align: center;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-subtle);
+    }
+  </style>
+</head>
+<body>
+  <!-- LAYER BACKGROUND FOTO OSHI -->
+  <div id="oshi-bg-layer"></div>
+  <div id="oshi-bg-overlay"></div>
+
+  <!-- MODAL PILIH BACKGROUND FOTO OSHI -->
+  <div id="oshi-bg-modal" onclick="if(event.target===this) tutupModalBgOshi()">
+    <div class="oshi-bg-sheet">
+      <h3>Background Foto Oshi</h3>
+      <button type="button" class="aktif" onclick="document.getElementById('oshi-bg-file').click()">📁 Pilih dari Galeri</button>
+      <input id="oshi-bg-file" type="file" accept="image/*" style="display:none;" onchange="pilihBgDariGaleri(event)">
+      <div style="display:flex;gap:6px;margin-top:2px;">
+        <input id="oshi-bg-link-input" type="url" class="oshi-bg-link-input" placeholder="Tempel link foto (https://...)">
+        <button type="button" onclick="pakaiBgDariLink()">Pakai</button>
+      </div>
+      <button type="button" onclick="hapusBgOshi()">🗑 Hapus Background</button>
+      <div id="oshi-bg-msg"></div>
+      <button type="button" onclick="tutupModalBgOshi()">Tutup</button>
+    </div>
+  </div>
+
+  <!-- INTRO FULL VIDEO SAJA, TANPA LOGO DAN TANPA SKIP -->
+  <div id="intro-screen">
+    <video id="intro-video" playsinline muted autoplay></video>
+  </div>
+
+  <!-- BERANDA GRID STATIS 2 KOLOM -->
+  <section id="home-view" aria-label="Beranda KYN48">
+    <div class="home-header">
+      <div class="brand">
+        <img class="brand-logo-img" src="https://i.imgur.com/oy4otJa.jpeg" alt="KYN48 Logo" onerror="this.style.display='none'">
+        <div class="brand-text">
+          <h1><span class="brand-title-main">KYN48</span> <span class="brand-title-sub">web jeketi</span></h1>
+          <div class="brand-subtitle">News • Member • Theater • Live • Musik</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+        <button type="button" class="bg-oshi-btn" onclick="bukaModalBgOshi()" title="Ganti Background Foto Oshi" aria-label="Ganti Background Foto Oshi">🖼</button>
+        <div class="status-badge">
+          <span class="status-dot"></span>
+          <span>Live API</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="home-grid">
+      <button type="button" class="home-tile" onclick="bukaHalaman('live')">
+        <span class="home-tile-icon">🔴</span>
+        <span>IDN Live</span>
+        <span class="home-tile-sub">Siaran Langsung</span>
+      </button>
+      <button type="button" class="home-tile" onclick="bukaHalaman('recent')">
+        <span class="home-tile-icon">⏪</span>
+        <span>Replay</span>
+        <span class="home-tile-sub">Siaran Ulang</span>
+      </button>
+      <button type="button" class="home-tile" onclick="bukaHalaman('musik')">
+        <span class="home-tile-icon">🎵</span>
+        <span>Musik</span>
+        <span class="home-tile-sub">Lagu & Lirik</span>
+      </button>
+      <button type="button" class="home-tile" onclick="bukaHalaman('tiktok')">
+        <span class="home-tile-icon">♪</span>
+        <span>TikTok</span>
+        <span class="home-tile-sub">Video Member</span>
+      </button>
+      <button type="button" class="home-tile" onclick="bukaHalaman('youtube')">
+        <span class="home-tile-icon">▶</span>
+        <span>YouTube</span>
+        <span class="home-tile-sub">Channel JKT48</span>
+      </button>
+      <button type="button" class="home-tile" onclick="bukaHalaman('berita')">
+        <span class="home-tile-icon">📰</span>
+        <span>Berita</span>
+        <span class="home-tile-sub">Info Terbaru</span>
+      </button>
+      <button type="button" class="home-tile" onclick="bukaHalaman('member')">
+        <span class="home-tile-icon">👤</span>
+        <span>Member</span>
+        <span class="home-tile-sub">Profil Member</span>
+      </button>
+      <button type="button" class="home-tile" onclick="bukaHalaman('theater')">
+        <span class="home-tile-icon">📅</span>
+        <span>Jadwal</span>
+        <span class="home-tile-sub">Show Theater</span>
+      </button>
+    </div>
+
+    <footer class="app-footer">
+      Dibuat untuk Wota • Tema Gelap Pink JKT48
+    </footer>
+  </section>
+
+  <!-- HALAMAN FITUR FULL LAYAR -->
+  <section id="feature-view">
+    <header class="app-header">
+      <div class="feature-header-inner">
+        <button type="button" class="feature-back-btn" onclick="kembaliKeBeranda()">← Beranda</button>
+        <h2 id="feature-title">Berita</h2>
+      </div>
+    </header>
+    <main class="app-shell">
+      <div id="player"></div>
+      <div id="filter"></div>
+      <div id="list"></div>
+    </main>
+  </section>
+
+  <!-- MINI PLAYER MUSIK PERSISTEN -->
+  <div id="musik-bottom-player" class="musik-bottom-player">
+    <div class="mini-progress-track">
+      <div id="mini-progress-fill" class="mini-progress-fill"></div>
+    </div>
+    <div class="mini-player-inner" onclick="bukaFullPlayerMusik()">
+      <img id="mini-cover" class="mini-cover" src="" alt="Cover">
+      <div class="mini-meta">
+        <div id="mini-title" class="mini-title">Pilih lagu</div>
+        <div id="mini-artist" class="mini-artist">JKT48</div>
+      </div>
+      <div class="mini-controls" onclick="event.stopPropagation()">
+        <button type="button" class="musik-ctrl-btn" onclick="prevLagu()" aria-label="Sebelumnya">⏮</button>
+        <button id="mini-play-btn" type="button" class="musik-ctrl-btn play-main" onclick="togglePlayLagu()" aria-label="Play/Pause">▶</button>
+        <button type="button" class="musik-ctrl-btn" onclick="nextLagu()" aria-label="Berikutnya">⏭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULL SCREEN MUSIC PLAYER -->
+  <div id="musik-full-player">
+    <div class="fp-topbar">
+      <button type="button" class="feature-back-btn" onclick="tutupFullPlayerMusik()">↓ Tutup</button>
+      <span style="font-size:0.82rem;color:var(--text-muted);font-weight:600;">Sedang Diputar</span>
+      <span style="width:68px;"></span>
+    </div>
+    <img id="mp-cover" class="fp-cover" src="" alt="Cover">
+    <div class="fp-meta">
+      <div id="mp-title" class="fp-title">Pilih lagu</div>
+      <div id="mp-artist" class="fp-artist">JKT48</div>
+    </div>
+    <div id="mp-lyrics" class="musik-lyrics-box"></div>
+    <div class="musik-progress-wrap">
+      <span id="mp-cur" class="musik-time">0:00</span>
+      <input id="mp-seek" class="musik-progress" type="range" min="0" max="100" value="0" step="0.1" oninput="seekLagu(this.value)">
+      <span id="mp-dur" class="musik-time">0:00</span>
+    </div>
+    <div class="fp-controls">
+      <button id="mp-shuffle-btn" type="button" class="musik-ctrl-btn" onclick="toggleShuffle()" aria-label="Shuffle">🔀</button>
+      <button type="button" class="musik-ctrl-btn" onclick="prevLagu()" aria-label="Sebelumnya">⏮</button>
+      <button id="mp-play-btn" type="button" class="musik-ctrl-btn play-main" onclick="togglePlayLagu()" aria-label="Play/Pause">▶</button>
+      <button type="button" class="musik-ctrl-btn" onclick="nextLagu()" aria-label="Berikutnya">⏭</button>
+      <button id="mp-repeat-btn" type="button" class="musik-ctrl-btn" onclick="toggleRepeat()" aria-label="Repeat">🔁</button>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+      <button id="mp-mv-btn" type="button" class="musik-mv-btn" onclick="klikLihatMV()">Lihat MV</button>
+      <div id="mp-mv-msg" class="musik-mv-msg"></div>
+    </div>
+  </div>
+
+  <!-- MULTIPLAYER IDN LIVE STAGE -->
+  <div id="multi-stage-overlay">
+    <div class="multi-topbar">
+      <button type="button" class="feature-back-btn" onclick="keluarModeMulti()">← Keluar</button>
+      <button type="button" onclick="muteSemuaMulti()">Mute Semua</button>
+      <button type="button" onclick="bunyikanSemuaMulti()">Bunyikan Semua</button>
+      <button id="btn-pip-multi" type="button" class="overlay-pip-btn" onclick="togglePipMulti()">PiP Multi</button>
+      <span id="pip-multi-msg" style="font-size:0.72rem;color:#fca5a5;"></span>
+    </div>
+    <div id="multi-grid" class="multi-grid count-2"></div>
+  </div>
+
+  <canvas id="pip-multi-canvas" width="960" height="540" style="display:none;"></canvas>
+  <video id="pip-multi-video" muted playsinline style="display:none;"></video>
+  <audio id="mp-audio" preload="none"></audio>
+
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <script>
+const LOGO_URL = "https://i.imgur.com/oy4otJa.jpeg";
+const INTRO_VIDEO_URL = "https://i.imgur.com/H6BAmPT.mp4";
+
+const API_BASE = "https://api.jkt48connect.app/api";
+const TIKTOK_API_BASE = "https://api.jkt48connect.app/api";
+const KEY = "jkc_a66a2033617783b0ebb240956068d274c59f3160";
+const PROXY_BASE = "https://tight-leaf-aa04.newyan281129.workers.dev/?url=";
+let semua = [];
+
+/* === FITUR BACKGROUND FOTO OSHI === */
+const OSHI_BG_KEY = "kyn48_oshi_bg";
+
+function setOshiBgMsg(teks, isError = true){
+  const el = document.getElementById("oshi-bg-msg");
+  if(!el) return;
+  el.style.color = isError ? "#fca5a5" : "#86efac";
+  el.textContent = teks || "";
+}
+
+function terapkanBgOshi(url){
+  const layer = document.getElementById("oshi-bg-layer");
+  if(!layer) return;
+  if(!url){
+    layer.style.backgroundImage = "";
+    document.body.classList.remove("has-oshi-bg");
+    return;
+  }
+  layer.style.backgroundImage = `url("${String(url).replace(/"/g, '\\"')}")`;
+  document.body.classList.add("has-oshi-bg");
+}
+
+function bukaModalBgOshi(){
+  try{
+    setOshiBgMsg("");
+    const modal = document.getElementById("oshi-bg-modal");
+    if(modal) modal.classList.add("open");
+  }catch(e){}
+}
+
+function tutupModalBgOshi(){
+  try{
+    const modal = document.getElementById("oshi-bg-modal");
+    if(modal) modal.classList.remove("open");
+  }catch(e){}
+}
+
+function simpanDanTerapkanBgOshi(url){
+  try{
+    localStorage.setItem(OSHI_BG_KEY, url);
+    terapkanBgOshi(url);
+    setOshiBgMsg("Background berhasil disimpan!", false);
+  }catch(e){
+    setOshiBgMsg("Penyimpanan penuh. Foto gagal disimpan, background lama tetap dipakai.", true);
+  }
+}
+
+function pilihBgDariGaleri(event){
+  try{
+    const file = event && event.target && event.target.files ? event.target.files[0] : null;
+    if(!file) return;
+    if(!String(file.type || "").startsWith("image/")){
+      setOshiBgMsg("File harus berupa gambar.", true);
+      return;
+    }
+    const reader = new FileReader();
+    reader.onerror = () => setOshiBgMsg("Gagal membaca foto dari galeri.", true);
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => setOshiBgMsg("Foto tidak valid atau gagal dimuat.", true);
+      img.onload = () => {
+        try{
+          const maxW = 1080;
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if(w > maxW){
+            h = Math.round((h * maxW) / w);
+            w = maxW;
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+          simpanDanTerapkanBgOshi(dataUrl);
+        }catch(err){
+          setOshiBgMsg("Gagal memproses foto.", true);
+        }
+      };
+      img.src = String(reader.result || "");
+    };
+    reader.readAsDataURL(file);
+    event.target.value = "";
+  }catch(e){
+    setOshiBgMsg("Gagal membuka foto.", true);
+  }
+}
+
+function pakaiBgDariLink(){
+  try{
+    const input = document.getElementById("oshi-bg-link-input");
+    const url = (input ? input.value : "").trim();
+    if(!url){
+      setOshiBgMsg("Masukkan link foto terlebih dahulu.", true);
+      return;
+    }
+    setOshiBgMsg("Memeriksa gambar...", false);
+    const img = new Image();
+    img.onerror = () => setOshiBgMsg("Link foto gagal dimuat. Background lama tetap dipakai.", true);
+    img.onload = () => {
+      simpanDanTerapkanBgOshi(url);
+    };
+    img.src = url;
+  }catch(e){
+    setOshiBgMsg("Link foto tidak valid.", true);
+  }
+}
+
+function hapusBgOshi(){
+  try{
+    localStorage.removeItem(OSHI_BG_KEY);
+    terapkanBgOshi("");
+    const input = document.getElementById("oshi-bg-link-input");
+    if(input) input.value = "";
+    setOshiBgMsg("Background dihapus.", false);
+  }catch(e){
+    terapkanBgOshi("");
+  }
+}
+
+(function initOshiBg(){
+  try{
+    const saved = localStorage.getItem(OSHI_BG_KEY);
+    if(saved) terapkanBgOshi(saved);
+  }catch(e){}
+})();
+
+/* === INTRO (FULL VIDEO SAJA, AUTO SKIP SAAT SELESAI) === */
+function tutupIntro(){
+  const el = document.getElementById("intro-screen");
+  const vid = document.getElementById("intro-video");
+  if(vid){
+    try{
+      vid.pause();
+      vid.removeAttribute("src");
+      vid.load();
+    }catch(e){}
+  }
+  if(el){
+    el.style.display = "none";
+  }
+}
+
+(function initIntro(){
+  try{
+    if(sessionStorage.getItem("kyn48_intro_done") === "1"){
+      tutupIntro();
+      return;
+    }
+    sessionStorage.setItem("kyn48_intro_done", "1");
+
+    const vid = document.getElementById("intro-video");
+    if(!vid || !INTRO_VIDEO_URL || String(INTRO_VIDEO_URL).includes("GANTI_")){
+      tutupIntro();
+      return;
+    }
+
+    vid.src = INTRO_VIDEO_URL;
+    vid.onended = tutupIntro;
+    vid.onerror = tutupIntro;
+
+    const p = vid.play();
+    if(p && typeof p.catch === "function"){
+      p.catch(() => { tutupIntro(); });
+    }
+  }catch(e){
+    tutupIntro();
+  }
+})();
+
+/* === NAVIGASI BERANDA & HALAMAN FITUR === */
+const JUDUL_HALAMAN = {
+  live: "IDN Live",
+  recent: "Replay",
+  musik: "Musik",
+  tiktok: "TikTok",
+  youtube: "YouTube",
+  berita: "Berita",
+  member: "Member",
+  theater: "Jadwal Theater"
+};
+
+function bukaHalaman(nama){
+  try{
+    const homeEl = document.getElementById("home-view");
+    const featEl = document.getElementById("feature-view");
+    const titleEl = document.getElementById("feature-title");
+    const filterEl = document.getElementById("filter");
+    const playerEl = document.getElementById("player");
+
+    if(homeEl) homeEl.style.display = "none";
+    if(featEl) featEl.style.display = "block";
+    if(titleEl) titleEl.textContent = JUDUL_HALAMAN[nama] || nama;
+    if(filterEl) filterEl.style.display = nama === "berita" ? "flex" : "none";
+    if(playerEl && nama !== "live") playerEl.innerHTML = "";
+
+    window.scrollTo({ top: 0, behavior: "auto" });
+
+    if(nama === "berita") { try{ muatBerita(); }catch(e){} }
+    if(nama === "member") { try{ muatMember(); }catch(e){} }
+    if(nama === "theater") { try{ muatTheater(); }catch(e){} }
+    if(nama === "live") { try{ muatLive(); }catch(e){} }
+    if(nama === "recent") { try{ muatRecent(); }catch(e){} }
+    if(nama === "musik") { try{ muatMusik(); }catch(e){} }
+    if(nama === "youtube") { try{ muatYouTube(); }catch(e){} }
+    if(nama === "tiktok") { try{ muatTikTok(); }catch(e){} }
+  }catch(e){}
+}
+
+function kembaliKeBeranda(){
+  const homeEl = document.getElementById("home-view");
+  const featEl = document.getElementById("feature-view");
+  const playerEl = document.getElementById("player");
+  if(playerEl) playerEl.innerHTML = "";
+  if(featEl) featEl.style.display = "none";
+  if(homeEl) homeEl.style.display = "block";
+  window.scrollTo({ top: 0, behavior: "auto" });
+}
+
+function tab(nama, tombol){
+  bukaHalaman(nama);
+}
+
+/* === UTILITAS FETCH & HELPER LAMA (DIPERTAHANKAN PERSIS) === */
+function fetchTimeout(url, options = {}, timeoutMs = 15000){
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const opts = options && typeof options === "object" ? { ...options } : {};
+  return fetch(url, {
+    ...opts,
+    signal: controller.signal
+  }).finally(() => clearTimeout(timer));
+}
+
+function tambahApiKeyQuery(url){
+  const sep = url.includes("?") ? "&" : "?";
+  return `${url}${sep}apikey=${encodeURIComponent(KEY)}`;
+}
+
+async function ambilJSON(path){
+  const cleanPath = String(path || "").startsWith("/") ? String(path) : ("/" + String(path || ""));
+  const url = tambahApiKeyQuery(API_BASE + cleanPath);
+  const proxyUrl = PROXY_BASE + encodeURIComponent(url);
+  let lastStatus = "";
+
+  try{
+    const r = await fetchTimeout(url, {}, 15000);
+    if(r.ok){
+      return await r.json();
+    }
+    lastStatus = `HTTP ${r.status}`;
+  }catch(err){
+    lastStatus = (err && err.name === "AbortError") ? "Timeout" : "Failed to fetch";
+  }
+
+  try{
+    const rProxy = await fetchTimeout(proxyUrl, {}, 15000);
+    if(!rProxy.ok){
+      throw new Error(`HTTP ${rProxy.status}`);
+    }
+    const text = await rProxy.text();
+    return JSON.parse(text);
+  }catch(proxyErr){
+    const proxyMsg = (proxyErr && proxyErr.message) ? proxyErr.message : "Failed to fetch";
+    throw new Error(`${lastStatus || proxyMsg}`);
+  }
+}
+
+async function ambilJSONTikTok(path){
+  const cleanPath = String(path || "").startsWith("/") ? String(path) : ("/" + String(path || ""));
+  const urlApiTikTok = tambahApiKeyQuery(TIKTOK_API_BASE + cleanPath);
+  const proxyUrl = PROXY_BASE + encodeURIComponent(urlApiTikTok);
+
+  let r;
+  try{
+    r = await fetchTimeout(proxyUrl, {}, 15000);
+  }catch(err){
+    if(err && err.name === "AbortError"){
+      throw new Error("Timeout");
+    }
+    throw new Error("Failed to fetch");
+  }
+
+  if(!r.ok){
+    throw new Error(`HTTP ${r.status}`);
+  }
+
+  const text = await r.text();
+  try{
+    return JSON.parse(text);
+  }catch(parseErr){
+    throw new Error(`HTTP ${r.status} (JSON tidak valid)`);
+  }
+}
+
+function renderLoading(teks = "Memuat...", tipe = "grid2", jumlah = 6){
+  const cards = Array.from({ length: jumlah }).map(() =>
+    `<div class="skeleton-card">
+      <div class="skeleton-box skeleton-thumb"></div>
+      <div class="skeleton-box skeleton-line"></div>
+      <div class="skeleton-box skeleton-line short"></div>
+    </div>`
+  ).join("");
+  if(tipe === "grid3") return `<div class="skeleton-grid-3">${cards}</div>`;
+  if(tipe === "list") return cards;
+  return `<div class="skeleton-grid-2">${cards}</div>`;
+}
+
+function formatJam(t){
+  if(!t) return "";
+  try{
+    const d = new Date(t);
+    if(Number.isNaN(d.getTime())) return "";
+    return new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', dateStyle: 'long', timeStyle: 'short' }).format(d) + " WIB";
+  }catch(e){
+    return "";
+  }
+}
+
+function formatTanggalWIB(t){
+  if(!t) return "";
+  try{
+    const d = new Date(t);
+    if(Number.isNaN(d.getTime())) return "";
+    return new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', dateStyle: 'long', timeStyle: 'short' }).format(d) + " WIB";
+  }catch(e){
+    return "";
+  }
+}
+
+function ambilArray(data, nama){
+  if(Array.isArray(data)) return data;
+  if(data && Array.isArray(data[nama])) return data[nama];
+  if(data && Array.isArray(data.data)) return data.data;
+  if(data && Array.isArray(data.schedule)) return data.schedule;
+  return data && typeof data === "object" ? (Object.values(data).find(v => Array.isArray(v)) || []) : [];
+}
+
+function tanggal(t){
+  if(!t) return "";
+  try{
+    const d = new Date(t);
+    if(Number.isNaN(d.getTime())) return "";
+    return d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  }catch(e){
+    return "";
+  }
+}
+
+/* === BERITA (HERO + DAFTAR KIRI-KANAN) === */
+function tampilBerita(berita){
+  const listEl = document.getElementById("list");
+  if(!berita || !berita.length){
+    listEl.innerHTML = `<div class="card"><p style="margin:0;color:var(--text-muted);">Belum ada berita.</p></div>`;
+    return;
+  }
+  const placeholder = "https://placehold.co/640x360/1c1c28/ff6b9d?text=KYN48+News";
+  const first = berita[0];
+  const firstImg = (first.news_image && first.news_image.url) ? first.news_image.url : placeholder;
+  let html = `<div class="news-hero">
+    <img src="${firstImg}" alt="${first.title || 'Berita JKT48'}" onerror="this.src='${placeholder}'">
+    <div class="news-hero-body">
+      ${first.title ? `<h3>${first.title}</h3>` : ""}
+      <a href="${first.link}" target="_blank" rel="noopener">Baca selengkapnya →</a>
+    </div>
+  </div>`;
+
+  if(berita.length > 1){
+    html += berita.slice(1).map(n => {
+      const img = (n.news_image && n.news_image.url) ? n.news_image.url : placeholder;
+      return `<a class="news-item" href="${n.link}" target="_blank" rel="noopener">
+        <img src="${img}" alt="${n.title || 'Berita JKT48'}" onerror="this.src='${placeholder}'">
+        <div class="news-item-body">
+          <div class="news-item-title">${n.title || 'Berita JKT48'}</div>
+        </div>
+      </a>`;
+    }).join("");
+  }
+  listEl.innerHTML = html;
+}
+
+function filter(k, tombol){
+  document.querySelectorAll("#filter button").forEach(b => b.classList.remove("aktif"));
+  if(tombol) tombol.classList.add("aktif");
+  tampilBerita(k == "Semua" ? semua : semua.filter(n => n.category == k));
+}
+
+function muatBerita(){
+  if(semua.length){
+    tampilBerita(semua);
+    return;
+  }
+  document.getElementById("list").innerHTML = renderLoading("Memuat berita...", "list", 4);
+  ambilJSON("/news?page=1&perpage=10")
+  .then(data => {
+    semua = data.news || ambilArray(data, "news");
+    const kategori = ["Semua", ...new Set(semua.map(n => n.category).filter(Boolean))];
+    document.getElementById("filter").innerHTML =
+    kategori.map((k,i) => `<button class="${i==0?'aktif':''}" onclick="filter('${k}',this)">${k}</button>`).join("");
+    tampilBerita(semua);
+  })
+  .catch(e => {
+    document.getElementById("list").innerHTML = `<div class="card"><p style="color:#fca5a5;margin:0 0 10px;">Gagal memuat berita: ${e.message || e}</p><button style="width:auto;" onclick="muatBerita()">Coba Lagi</button></div>`;
+  });
+}
+
+/* === MEMBER (GRID 3 KOLOM + SEARCH STICKY) === */
+function renderGridMember(members){
+  const wrap = document.getElementById("member-grid-wrap");
+  if(!wrap) return;
+  if(!members.length){
+    wrap.innerHTML = `<div class="card"><p style="margin:0;color:var(--text-muted);">Member tidak ditemukan.</p></div>`;
+    return;
+  }
+  wrap.innerHTML = `<div class="grid-member">` +
+    members.map(m => {
+      const idx = (window._membersCache || []).indexOf(m);
+      const nama = m.name || m.member_name || "Member";
+      const img = m.img || m.img_alt || m.image || m.avatar || "";
+      const placeholder = `https://placehold.co/300x400/1c1c28/ff6b9d?text=${encodeURIComponent(String(nama).charAt(0) || "M")}`;
+      return `<div class="member" onclick="bukaDetailMember(${idx})">
+        <img src="${img || placeholder}" alt="${nama}" onerror="this.src='${placeholder}'">
+        <b>${nama}</b>
+      </div>`;
+    }).join("") + `</div>`;
+}
+
+function saringMember(q){
+  const kata = String(q || "").trim().toLowerCase();
+  const list = window._membersCache || [];
+  if(!kata){
+    renderGridMember(list);
+    return;
+  }
+  const filtered = list.filter(m => {
+    const nama = String(m.name || m.member_name || "").toLowerCase();
+    const nick = Array.isArray(m.nicknames) ? m.nicknames.join(" ").toLowerCase() : String(m.nickname || "").toLowerCase();
+    return nama.includes(kata) || nick.includes(kata);
+  });
+  renderGridMember(filtered);
+}
+
+function muatMember(){
+  const listEl = document.getElementById("list");
+  listEl.innerHTML = `
+    <div class="member-search-bar">
+      <input type="text" class="member-search-input" placeholder="Cari member..." oninput="saringMember(this.value)">
+    </div>
+    <div id="member-grid-wrap">${renderLoading("Memuat member...", "grid3", 9)}</div>
+  `;
+  ambilJSON("/member")
+  .catch(() => ambilJSON("/48/member?group=jkt48"))
+  .then(data => {
+    const members = ambilArray(data, "members");
+    window._membersCache = members;
+    renderGridMember(members);
+  })
+  .catch(e => {
+    const wrap = document.getElementById("member-grid-wrap");
+    if(wrap){
+      wrap.innerHTML = `<div class="card"><p style="color:#fca5a5;margin:0 0 10px;">Gagal memuat member: ${e.message || e}</p><button style="width:auto;" onclick="muatMember()">Coba Lagi</button></div>`;
+    }
+  });
+}
+
+function tutupModalDetailMember(){
+  const modal = document.getElementById("member-detail-modal");
+  if(modal) modal.remove();
+}
+
+async function bukaDetailMember(idx){
+  const item = (window._membersCache || [])[idx];
+  if(!item) return;
+  const memberId = item.id || item.member_id || item._id || "";
+  tutupModalDetailMember();
+
+  const modal = document.createElement("div");
+  modal.id = "member-detail-modal";
+  modal.className = "mv-overlay";
+  modal.style.justifyContent = "flex-start";
+  modal.style.overflowY = "auto";
+  modal.style.paddingTop = "64px";
+  modal.innerHTML = `
+    <button class="mv-overlay-close" onclick="tutupModalDetailMember()" aria-label="Tutup">✕</button>
+    <div id="member-detail-body" class="card" style="width:100%;max-width:600px;background:#13131b;color:#f8f9fa;">
+      <p style="margin:0;color:var(--text-muted);">Memuat profil member...</p>
+    </div>
+  `;
+  document.body.appendChild(modal);
+
+  const bodyEl = document.getElementById("member-detail-body");
+  let detail = item;
+  if(memberId){
+    try{
+      const raw = await ambilJSON(`/member/${encodeURIComponent(memberId)}`);
+      detail = (raw && typeof raw.data === "object" && !Array.isArray(raw.data) && raw.data !== null)
+        ? { ...item, ...raw.data }
+        : { ...item, ...raw };
+    }catch(e){}
+  }
+
+  const nama = detail.name || detail.member_name || "Member";
+  const img = detail.img || detail.img_alt || detail.image || detail.avatar || "";
+  const placeholder = `https://placehold.co/300x400/1c1c28/ff6b9d?text=${encodeURIComponent(String(nama).charAt(0) || "M")}`;
+  const nick = (Array.isArray(detail.nicknames) && detail.nicknames.length) ? detail.nicknames.join(", ") : (detail.nickname || "");
+  const gen = detail.generation || "";
+  const bday = detail.birthdate || detail.birthday || "";
+  const jiko = detail.jikosokai || detail.bio || "";
+  const height = detail.height || "";
+  const blood = detail.blood_type || detail.blood || "";
+
+  bodyEl.innerHTML = `
+    <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;">
+      <img src="${img || placeholder}" alt="${nama}" onerror="this.src='${placeholder}'" style="width:140px;height:186px;object-fit:cover;object-position:top center;border-radius:12px;margin:0;flex-shrink:0;">
+      <div style="flex:1 1 200px;">
+        <h3 style="margin:0 0 6px;">${nama}</h3>
+        ${nick ? `<p>Panggilan: ${nick}</p>` : ""}
+        ${gen ? `<p>Generasi: ${gen}</p>` : ""}
+        ${bday ? `<p>Tanggal Lahir: ${bday}</p>` : ""}
+        ${blood ? `<p>Golongan Darah: ${blood}</p>` : ""}
+        ${height ? `<p>Tinggi Badan: ${height}</p>` : ""}
+      </div>
+    </div>
+    ${jiko ? `<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border-subtle);"><p style="margin:0;color:#e5e7eb;">${jiko}</p></div>` : ""}
+  `;
+}
+
+/* === JADWAL / THEATER === */
+function muatTheater(){
+  const listEl = document.getElementById("list");
+  listEl.innerHTML = renderLoading("Memuat jadwal theater...", "list", 4);
+  ambilJSON("/theater")
+  .then(data => {
+    const shows = ambilArray(data, "theater");
+    window._theaterShows = shows;
+    if(!shows.length){
+      listEl.innerHTML = `<div class="card"><p style="color:var(--text-muted);margin:0;">Belum ada jadwal theater.</p></div>`;
+      return;
+    }
+    listEl.innerHTML = shows.map((s, idx) => {
+      const judul = s.title || s.name || (s.setlist && (s.setlist.name || s.setlist.title)) || s.setlist || "Theater Show";
+      const setlist = typeof s.setlist === "object" && s.setlist ? (s.setlist.name || s.setlist.title || "") : (s.setlist || s.category || s.type || "");
+      const tglRaw = s.date || s.show_date || s.start_date || "";
+      const waktuWIB = tglRaw ? formatTanggalWIB(tglRaw) : "";
+      const bannerObj = s.schedule_designs && s.schedule_designs.jkt48connect && s.schedule_designs.jkt48connect.banner;
+      const bannerUrl = (bannerObj && bannerObj.status === "ready" && bannerObj.url)
+        ? bannerObj.url
+        : "";
+      const placeholder = `https://placehold.co/640x360/1c1c28/ff6b9d?text=${encodeURIComponent("Jadwal Theater")}`;
+      const img = bannerUrl || s.poster || s.image || s.thumbnail || s.img || s.banner || "";
+      return `<div class="card">
+        <img src="${img || placeholder}" alt="${judul}" onerror="this.src='${placeholder}'">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+          <h3 style="margin:0;flex:1 1 180px;">${judul}</h3>
+          ${setlist ? `<span style="padding:3px 10px;border-radius:999px;background:rgba(233,30,99,0.16);border:1px solid rgba(233,30,99,0.35);color:var(--pink-soft);font-size:0.72rem;font-weight:600;">${setlist}</span>` : ""}
+        </div>
+        ${waktuWIB ? `<p style="color:#fff;font-weight:600;font-size:0.86rem;">🗓 ${waktuWIB}</p>` : ""}
+        <button class="aktif" style="width:auto;margin-top:8px;" onclick="toggleDetailTheater(${idx})">Detail Show</button>
+        <div id="theater-detail-${idx}" class="theater-lineup-panel" style="display:none;"></div>
+      </div>`;
+    }).join("");
+  })
+  .catch(e => {
+    listEl.innerHTML = `<div class="card"><p style="color:#fca5a5;margin:0 0 10px;">Gagal memuat theater: ${e.message || e}</p><button style="width:auto;" onclick="muatTheater()">Coba Lagi</button></div>`;
+  });
+}
+
+async function toggleDetailTheater(idx){
+  const panel = document.getElementById(`theater-detail-${idx}`);
+  if(!panel) return;
+  if(panel.style.display === "block"){
+    panel.style.display = "none";
+    return;
+  }
+  panel.style.display = "block";
+  const show = (window._theaterShows || [])[idx] || {};
+  let lineup = Array.isArray(show.members) ? show.members
+    : (Array.isArray(show.lineup) ? show.lineup : []);
+  let setlistInfo = show.setlist || "";
+
+  const showId = show.id || show.data_id || "";
+  if((!lineup.length || !setlistInfo) && showId){
+    panel.innerHTML = `<p style="font-size:0.8rem;color:var(--text-muted);margin:0;">Memuat detail show & lineup member...</p>`;
+    try{
+      const d = await ambilJSON(`/theater/${encodeURIComponent(showId)}`);
+      const obj = (d && d.data && typeof d.data === "object" && !Array.isArray(d.data)) ? d.data : d;
+      if(obj.setlist) setlistInfo = obj.setlist;
+      lineup = Array.isArray(obj.members) ? obj.members
+        : (Array.isArray(obj.lineup) ? obj.lineup : ambilArray(obj, "members"));
+    }catch(e){
+      panel.innerHTML = `<p style="font-size:0.8rem;color:#fca5a5;margin:0;">Gagal memuat lineup: ${e.message || e}</p>`;
+      return;
+    }
+  }
+
+  let html = "";
+  if(setlistInfo){
+    const namaSetlist = typeof setlistInfo === "object" ? (setlistInfo.name || setlistInfo.title || "") : String(setlistInfo);
+    if(namaSetlist){
+      html += `<p style="font-size:0.82rem;color:var(--pink-soft);font-weight:600;margin:0 0 8px;">Setlist: ${namaSetlist}</p>`;
+    }
+  }
+
+  if(!lineup.length){
+    html += `<p style="font-size:0.82rem;color:var(--text-muted);margin:0;">Lineup member belum tersedia.</p>`;
+    panel.innerHTML = html;
+    return;
+  }
+
+  html += `<p style="font-size:0.82rem;font-weight:700;color:#fff;margin:0;">Lineup Member (${lineup.length})</p>` +
+    `<div class="theater-lineup-grid">` +
+    lineup.map(m => {
+      const nama = typeof m === "string" ? m : (m.name || m.member_name || m.stage_name || "Member");
+      const foto = typeof m === "object" && m ? (m.img || m.img_alt || m.image || m.avatar || "") : "";
+      const ph = `https://placehold.co/96x96/1c1c28/ff6b9d?text=${encodeURIComponent(String(nama).charAt(0) || "M")}`;
+      return `<div class="theater-lineup-item">
+        <img src="${foto || ph}" alt="${nama}" onerror="this.src='${ph}'">
+        <span>${nama}</span>
+      </div>`;
+    }).join("") +
+    `</div>`;
+  panel.innerHTML = html;
+}
+
+/* === REPLAY / RECENT (GRID 2 KOLOM) === */
+function formatDurasiMs(msVal){
+  if(msVal === undefined || msVal === null || msVal === "") return "";
+  const ms = Number(msVal);
+  if(Number.isNaN(ms) || ms < 0) return String(msVal);
+  const totalMenit = Math.floor(ms / 60000);
+  const jam = Math.floor(totalMenit / 60);
+  const menit = totalMenit % 60;
+  return jam > 0 ? `${jam}j ${menit}m` : `${menit}m`;
+}
+
+function ekstrakYouTubeId(val){
+  if(!val) return "";
+  if(typeof val === "object"){
+    if(val.youtube_id) return String(val.youtube_id).trim();
+    if(val.video_id) return String(val.video_id).trim();
+    if(val.id) return String(val.id).trim();
+    val = val.url || val.link || "";
+  }
+  const str = String(val).trim();
+  if(!str) return "";
+  try{
+    const u = new URL(str);
+    const v = u.searchParams.get("v");
+    if(v) return v;
+    if(u.hostname.includes("youtu.be")){
+      const p = u.pathname.replace(/^\/+/, "");
+      if(p) return p.split("/")[0];
+    }
+    const emb = u.pathname.match(/\/embed\/([^/?#]+)/);
+    if(emb && emb[1]) return emb[1];
+  }catch(e){
+    const m = str.match(/(?:[?&]v=|youtu\.be\/|\/embed\/)([A-Za-z0-9_-]{6,})/);
+    if(m && m[1]) return m[1];
+  }
+  return /^[A-Za-z0-9_-]{6,}$/.test(str) ? str : "";
+}
+
+async function muatRecent(append = false){
+  const listEl = document.getElementById("list");
+  if(!append){
+    window._recentPage = 1;
+    window._recentPerpage = 10;
+    window._recentTotalCount = null;
+    window._recentLastBatchLen = null;
+    window._recentItems = [];
+    listEl.innerHTML = renderLoading("Memuat replay...", "grid2", 6);
+  } else {
+    const btnMore = document.getElementById("btn-muat-lagi-recent");
+    if(btnMore){
+      btnMore.disabled = true;
+      btnMore.textContent = "Memuat...";
+    }
+  }
+
+  const page = append ? ((window._recentPage || 1) + 1) : 1;
+  const perpage = window._recentPerpage || 10;
+
+  try{
+    const data = await ambilJSON(`/recent?page=${page}&perpage=${perpage}`);
+    const batch = Array.isArray(data.recents) ? data.recents : ambilArray(data, "recents");
+    const totalCount = (typeof data.total_count === "number")
+      ? data.total_count
+      : (data.total_count !== undefined && data.total_count !== null && !Number.isNaN(Number(data.total_count))
+        ? Number(data.total_count)
+        : null);
+
+    window._recentPage = Number(data.page) || page;
+    window._recentPerpage = Number(data.perpage) || perpage;
+    window._recentLastBatchLen = batch.length;
+    if(totalCount !== null) window._recentTotalCount = totalCount;
+
+    const merged = append ? (window._recentItems || []).concat(batch) : batch;
+    window._recentItems = merged;
+    window._recents = merged;
+
+    renderHalamanRecent();
+  }catch(e){
+    const errDetail = e.message || String(e);
+    if(!append){
+      listEl.innerHTML = `<div class="card"><p style="color:#fca5a5;margin:0 0 10px;">Gagal memuat replay: ${errDetail}</p><button style="width:auto;" onclick="muatRecent(false)">Coba Lagi</button></div>`;
+    } else {
+      const btnMore = document.getElementById("btn-muat-lagi-recent");
+      if(btnMore){
+        btnMore.disabled = false;
+        btnMore.textContent = "Muat Lagi";
+      }
+      const errBox = document.getElementById("recent-load-more-error");
+      if(errBox) errBox.textContent = "Gagal memuat lagi: " + errDetail;
+    }
+  }
+}
+
+function renderHalamanRecent(){
+  const listEl = document.getElementById("list");
+  const recents = window._recentItems || [];
+  if(!recents.length){
+    listEl.innerHTML = `<div class="card"><p style="color:var(--text-muted);margin:0;">Belum ada data replay.</p></div>`;
+    return;
+  }
+
+  const cardsHtml = `<div class="grid-2">` + recents.map((x, i) => {
+    const memberObj = x.member && typeof x.member === "object" ? x.member : null;
+    const nama = (memberObj && (memberObj.name || memberObj.stage_name)) || x.name || x.member_name || x.username || "Member";
+    const platform = x.type ? String(x.type).toUpperCase() : "";
+    const poster = (memberObj && (memberObj.img || memberObj.img_alt || memberObj.avatar)) || x.img || x.thumbnail || x.image || x.poster || x.avatar || "";
+    const ph = `https://placehold.co/400x260/1c1c28/ff6b9d?text=${encodeURIComponent(nama)}`;
+    const info = x.live_info || {};
+    const tglRaw = info.date && typeof info.date === "object" ? (info.date.start || info.date.end) : info.date;
+    const tglStr = tglRaw ? tanggal(tglRaw) : "";
+    const durStr = formatDurasiMs(info.duration);
+    const dataId = x.data_id || x.id || "";
+
+    return `<div class="media-card" onclick="${dataId ? `bukaDetailRecent(${i})` : `putarReplayDariObjek(${i})`}">
+      <div class="media-thumb-wrap">
+        <img src="${poster || ph}" alt="${nama}" onerror="this.src='${ph}'">
+        ${durStr ? `<span class="media-label">${durStr}</span>` : (platform ? `<span class="media-label">${platform}</span>` : "")}
+      </div>
+      <div class="media-card-body">
+        <div class="media-card-title">${nama}</div>
+        ${tglStr ? `<div class="media-card-meta">${tglStr}</div>` : ""}
+      </div>
+    </div>`;
+  }).join("") + `</div>`;
+
+  const masihAda = (window._recentTotalCount !== null)
+    ? recents.length < window._recentTotalCount
+    : (window._recentLastBatchLen === (window._recentPerpage || 10));
+
+  const loadMoreHtml = masihAda
+    ? `<div style="display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:14px;">
+        <button id="btn-muat-lagi-recent" class="aktif" onclick="muatRecent(true)">Muat Lagi</button>
+        <small id="recent-load-more-error" style="color:#fca5a5;"></small>
+      </div>`
+    : "";
+
+  listEl.innerHTML = cardsHtml + loadMoreHtml;
+}
+
+function tutupModalDetailRecent(){
+  const modal = document.getElementById("recent-detail-modal");
+  if(modal) modal.remove();
+}
+
+/* === PIP HELPER === */
+function pipDidukung(){
+  try{
+    return Boolean(document.pictureInPictureEnabled && HTMLVideoElement.prototype.requestPictureInPicture);
+  }catch(e){
+    return false;
+  }
+}
+
+async function togglePipVideo(videoEl){
+  try{
+    if(!videoEl || !pipDidukung()) return;
+    if(document.pictureInPictureElement === videoEl){
+      await document.exitPictureInPicture();
+    } else {
+      await videoEl.requestPictureInPicture();
+    }
+  }catch(e){}
+}
+
+function putarHlsDiOverlay(streamUrl, withComments = false, liveItem = null, fallbackYtId = "", recentDataId = ""){
+  if(!streamUrl){
+    if(fallbackYtId) return putarYouTubeIframeOverlay(fallbackYtId);
+    return false;
+  }
+  tutupOverlayReplay();
+
+  const isLiveMode = Boolean(liveItem);
+  const extInfo = isLiveMode ? getExternalLiveInfo(liveItem) : { url: "", field: "", label: "IDN", memberDebug: "" };
+  const extLabel = extInfo.label || "IDN";
+  let sudahAutoRefresh = false;
+
+  const overlay = document.createElement("div");
+  overlay.id = "replay-overlay";
+  overlay.className = "mv-overlay";
+  overlay.innerHTML = `
+    <button class="mv-overlay-close" onclick="tutupOverlayReplay()" aria-label="Tutup">✕</button>
+    <div id="replay-overlay-inner" class="mv-overlay-inner">
+      <video id="replay-overlay-video" controls autoplay playsinline style="width:100%;height:100%;"></video>
+      <div id="live-hls-loading" style="display:flex;position:absolute;inset:0;background:rgba(13,13,19,0.72);align-items:center;justify-content:center;color:#f8f9fa;font-size:0.9rem;font-weight:600;pointer-events:none;">
+        ${isLiveMode ? "Memuat live..." : "Memuat replay..."}
+      </div>
+      <div id="live-hls-fallback" style="display:none;position:absolute;inset:0;background:rgba(13,13,19,0.96);flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;">
+        <p id="live-hls-fallback-err" style="margin:0;color:#fca5a5;font-size:0.92rem;font-weight:600;max-width:92%;word-break:break-word;">
+          ${isLiveMode ? "Gagal memutar live stream." : "Gagal memutar replay."}
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+          <button id="live-hls-retry-btn" class="aktif" style="width:auto;padding:10px 22px;">Coba Lagi</button>
+          ${(isLiveMode && extInfo.url)
+            ? `<a href="${extInfo.url}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;padding:10px 22px;border-radius:999px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.28);color:#fff;font-size:0.9rem;font-weight:600;text-decoration:none;">Tonton di ${extLabel}</a>`
+            : ""}
+        </div>
+      </div>
+    </div>
+    ${pipDidukung() ? `<button type="button" class="overlay-pip-btn" onclick="togglePipVideo(document.getElementById('replay-overlay-video'))">PiP (Picture in Picture)</button>` : ""}
+    ${withComments ? `<div id="live-comment-panel" class="live-comment-panel"></div>` : ""}
+  `;
+  document.body.appendChild(overlay);
+
+  const vid = document.getElementById("replay-overlay-video");
+  const loadingEl = document.getElementById("live-hls-loading");
+  const fallbackEl = document.getElementById("live-hls-fallback");
+  const fallbackErrEl = document.getElementById("live-hls-fallback-err");
+  const retryBtn = document.getElementById("live-hls-retry-btn");
+
+  let currentStreamUrl = streamUrl;
+  let proxiedStreamUrl = PROXY_BASE + encodeURIComponent(currentStreamUrl);
+
+  function setLoading(show){
+    if(loadingEl) loadingEl.style.display = show ? "flex" : "none";
+  }
+
+  async function cobaRefreshUrlRecent(){
+    if(isLiveMode || sudahAutoRefresh || !recentDataId) return false;
+    sudahAutoRefresh = true;
+    try{
+      setLoading(true);
+      const raw = await ambilJSON(`/recent/${encodeURIComponent(recentDataId)}`);
+      const fresh = (raw && typeof raw.data === "object" && !Array.isArray(raw.data) && raw.data !== null) ? raw.data : raw;
+      const freshUrl = (fresh.recording_session && fresh.recording_session.stream_url)
+        || (fresh.playback && fresh.playback.status === "ready" && fresh.playback.stream_url)
+        || "";
+      if(freshUrl && freshUrl !== currentStreamUrl){
+        currentStreamUrl = freshUrl;
+        proxiedStreamUrl = PROXY_BASE + encodeURIComponent(currentStreamUrl);
+        jalankanPercobaan1_HlsProxy();
+        return true;
+      }
+    }catch(err){}
+    return false;
+  }
+
+  async function tampilkanGagalAkhir(pesanError){
+    const refreshed = await cobaRefreshUrlRecent();
+    if(refreshed) return;
+    setLoading(false);
+    if(fallbackErrEl){
+      fallbackErrEl.textContent = pesanError || (isLiveMode ? "Gagal memutar live stream." : "Gagal memutar replay.");
+    }
+    if(fallbackEl) fallbackEl.style.display = "flex";
+  }
+
+  function bersihkanHls(){
+    if(window._replayHls){
+      try{ window._replayHls.destroy(); }catch(err){}
+      window._replayHls = null;
+    }
+  }
+
+  function jalankanPercobaan2_NativeProxy(){
+    let sudahFallback = false;
+    const lanjut = (alasan) => {
+      if(sudahFallback) return;
+      sudahFallback = true;
+      vid.onerror = null;
+      vid.oncanplay = null;
+      tampilkanGagalAkhir((isLiveMode ? "Gagal memutar live stream: " : "Gagal memutar replay: ") + alasan);
+    };
+
+    vid.oncanplay = function(){
+      if(sudahFallback) return;
+      setLoading(false);
+    };
+    vid.onplaying = function(){
+      setLoading(false);
+    };
+    vid.onerror = function(){
+      const code = vid.error ? `MediaError code ${vid.error.code}` : "error tidak diketahui";
+      lanjut(code);
+    };
+    vid.src = proxiedStreamUrl;
+    const playPromise = vid.play();
+    if(playPromise && typeof playPromise.catch === "function"){
+      playPromise.catch((err) => {
+        if(vid.error){
+          lanjut(`MediaError code ${vid.error.code}`);
+        } else if(err && err.name === "NotSupportedError"){
+          lanjut(err.message || err.name);
+        }
+      });
+    }
+  }
+
+  function jalankanPercobaan1_HlsProxy(){
+    bersihkanHls();
+    if(fallbackEl) fallbackEl.style.display = "none";
+    setLoading(true);
+
+    if(!window.Hls || !Hls.isSupported()){
+      jalankanPercobaan2_NativeProxy();
+      return;
+    }
+    const hls = new Hls();
+    window._replayHls = hls;
+    hls.loadSource(proxiedStreamUrl);
+    hls.attachMedia(vid);
+
+    hls.on(Hls.Events.MANIFEST_PARSED, function(){
+      setLoading(false);
+      vid.play().catch(() => {});
+    });
+
+    hls.on(Hls.Events.ERROR, function(event, errData){
+      if(!errData || !errData.fatal) return;
+      if(fallbackYtId && !isLiveMode){
+        bersihkanHls();
+        putarYouTubeIframeOverlay(fallbackYtId);
+        return;
+      }
+      bersihkanHls();
+      jalankanPercobaan2_NativeProxy();
+    });
+  }
+
+  if(retryBtn){
+    retryBtn.onclick = function(){
+      jalankanPercobaan1_HlsProxy();
+    };
+  }
+
+  jalankanPercobaan1_HlsProxy();
+
+  if(withComments && liveItem){
+    mulaiPollingKomentarLive(liveItem, document.getElementById("live-comment-panel"));
+  }
+  return true;
+}
+
+function putarYouTubeIframeOverlay(videoId){
+  if(!videoId) return false;
+  tutupOverlayReplay();
+
+  const overlay = document.createElement("div");
+  overlay.id = "replay-overlay";
+  overlay.className = "mv-overlay";
+  overlay.innerHTML = `
+    <button class="mv-overlay-close" onclick="tutupOverlayReplay()" aria-label="Tutup">✕</button>
+    <div class="mv-overlay-inner">
+      <iframe
+        src="https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowfullscreen></iframe>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  return true;
+}
+
+function putarReplayDariObjek(detailOrIndex, explicitYtId = ""){
+  const detail = typeof detailOrIndex === "number"
+    ? ((window._recentItems || [])[detailOrIndex] || {})
+    : (detailOrIndex || {});
+
+  if(explicitYtId){
+    putarYouTubeIframeOverlay(explicitYtId);
+    return;
+  }
+
+  const dataId = detail.data_id || detail.id || "";
+  const ytId = ekstrakYouTubeId(detail.youtube_id || (detail.youtube_replay && (detail.youtube_replay.youtube_id || detail.youtube_replay.url || detail.youtube_replay.id)) || detail.youtube_replay);
+
+  if(detail.recording_session && detail.recording_session.stream_url){
+    putarHlsDiOverlay(detail.recording_session.stream_url, false, null, ytId, dataId);
+    return;
+  }
+
+  if(detail.playback && detail.playback.status === "ready" && detail.playback.stream_url){
+    putarHlsDiOverlay(detail.playback.stream_url, false, null, ytId, dataId);
+    return;
+  }
+
+  if(Array.isArray(detail.recordings) && detail.recordings.length){
+    const rec = detail.recordings.find(r => r && (r.stream_url || r.url));
+    if(rec){
+      putarHlsDiOverlay(rec.stream_url || rec.url, false, null, ytId, dataId);
+      return;
+    }
+  }
+
+  if(ytId){
+    putarYouTubeIframeOverlay(ytId);
+    return;
+  }
+
+  const fallbackUrl = detail.stream_url || (detail.playback && detail.playback.stream_url) || "";
+  if(fallbackUrl){
+    putarHlsDiOverlay(fallbackUrl, false, null, ytId, dataId);
+  }
+}
+
+async function bukaDetailRecent(idx){
+  const item = (window._recentItems || [])[idx];
+  if(!item) return;
+  const dataId = item.data_id || item.id || "";
+  if(!dataId){
+    putarReplayDariObjek(item);
+    return;
+  }
+
+  tutupModalDetailRecent();
+  const modal = document.createElement("div");
+  modal.id = "recent-detail-modal";
+  modal.className = "mv-overlay";
+  modal.style.justifyContent = "flex-start";
+  modal.style.overflowY = "auto";
+  modal.style.paddingTop = "64px";
+  modal.innerHTML = `
+    <button class="mv-overlay-close" onclick="tutupModalDetailRecent()" aria-label="Tutup">✕</button>
+    <div id="recent-detail-body" class="card" style="width:100%;max-width:780px;background:#13131b;color:#f8f9fa;">
+      <p style="margin:0;color:var(--text-muted);">Memuat detail live...</p>
+    </div>
+  `;
+  document.body.appendChild(modal);
+
+  const bodyEl = document.getElementById("recent-detail-body");
+  try{
+    const raw = await ambilJSON(`/recent/${encodeURIComponent(dataId)}`);
+    const d = (raw && typeof raw.data === "object" && !Array.isArray(raw.data) && raw.data !== null)
+      ? { ...item, ...raw.data }
+      : { ...item, ...raw };
+    window._activeRecentDetail = d;
+
+    const memberObj = d.member && typeof d.member === "object" ? d.member : null;
+    const nama = (memberObj && (memberObj.name || memberObj.stage_name)) || d.name || d.member_name || d.username || "Member";
+    const info = d.live_info || {};
+    const tglRaw = info.date && typeof info.date === "object" ? (info.date.start || info.date.end) : info.date;
+    const tglStr = tglRaw ? tanggal(tglRaw) : "";
+    const durStr = formatDurasiMs(info.duration);
+    const giftVal = info.gift !== undefined && info.gift !== null && info.gift !== ""
+      ? (typeof info.gift === "object" ? (info.gift.total || info.gift.num || info.gift.point || "") : info.gift)
+      : "";
+
+    let html = `<h3 style="margin-bottom:10px;">${nama}</h3>`;
+    const infoLines = [];
+    if(tglStr) infoLines.push(`<p>Tanggal: ${tglStr}</p>`);
+    if(durStr) infoLines.push(`<p>Durasi: ${durStr}</p>`);
+    if(giftVal !== "") infoLines.push(`<p>Gift: ${typeof giftVal === "number" ? giftVal.toLocaleString("id-ID") : giftVal}</p>`);
+    if(infoLines.length) html += `<div style="margin-bottom:14px;">${infoLines.join("")}</div>`;
+
+    const ytIdFallback = ekstrakYouTubeId(d.youtube_id || (d.youtube_replay && (d.youtube_replay.youtube_id || d.youtube_replay.url || d.youtube_replay.id)) || d.youtube_replay);
+    const replayButtons = [];
+
+    if(d.recording_session && d.recording_session.stream_url){
+      replayButtons.push(`<button class="aktif" onclick="putarHlsDiOverlay(window._activeRecentDetail.recording_session.stream_url, false, null, ${JSON.stringify(ytIdFallback)}, ${JSON.stringify(dataId)})">▶ Putar Recording Session</button>`);
+    } else if(d.playback && d.playback.status === "ready" && d.playback.stream_url){
+      replayButtons.push(`<button class="aktif" onclick="putarHlsDiOverlay(window._activeRecentDetail.playback.stream_url, false, null, ${JSON.stringify(ytIdFallback)}, ${JSON.stringify(dataId)})">▶ Putar Replay (HLS)</button>`);
+    } else if(Array.isArray(d.recordings) && d.recordings.length){
+      d.recordings.forEach((rec, rIdx) => {
+        if(rec && (rec.stream_url || rec.url)){
+          const label = rec.label || rec.title || rec.name || `Bagian ${rIdx + 1}`;
+          replayButtons.push(`<button class="aktif" onclick="putarHlsDiOverlay(${JSON.stringify(rec.stream_url || rec.url)}, false, null, ${JSON.stringify(ytIdFallback)}, ${JSON.stringify(dataId)})">▶ ${label}</button>`);
+        }
+      });
+    }
+
+    const ytVideos = (d.youtube_replay && Array.isArray(d.youtube_replay.videos) && d.youtube_replay.videos.length)
+      ? d.youtube_replay.videos
+      : (Array.isArray(d.youtube_replay) ? d.youtube_replay : []);
+
+    if(ytVideos.length){
+      ytVideos.forEach((v, vIdx) => {
+        const vidId = ekstrakYouTubeId(v);
+        if(vidId){
+          const judulPart = (v && (v.title || v.name || v.label)) || `YouTube Part ${vIdx + 1}`;
+          const privLabel = (v && v.privacy === "unlisted") ? " (Unlisted)" : "";
+          replayButtons.push(`<button onclick="putarYouTubeIframeOverlay(${JSON.stringify(vidId)})">▶ ${judulPart}${privLabel}</button>`);
+        }
+      });
+    } else if(ytIdFallback){
+      replayButtons.push(`<button onclick="putarYouTubeIframeOverlay(${JSON.stringify(ytIdFallback)})">▶ Putar YouTube</button>`);
+    }
+
+    if(replayButtons.length){
+      html += `<div style="margin-bottom:14px;"><p style="margin-bottom:8px;font-weight:600;color:#fff;">Replay</p><div style="display:flex;gap:8px;flex-wrap:wrap;">${replayButtons.join("")}</div></div>`;
+    }
+
+    bodyEl.innerHTML = html;
+  }catch(e){
+    bodyEl.innerHTML = `<p style="color:#fca5a5;margin:0;">Gagal memuat detail: ${e.message || e}</p>`;
+  }
+}
+
+function putarRecent(i){
+  putarReplayDariObjek(i);
+}
+
+/* === MUSIK TAHAP 3 === */
+async function muatMusik(){
+  document.getElementById("list").innerHTML = `
+    <div class="musik-wrap">
+      <div class="tiktok-search-row" style="margin-bottom:14px;">
+        <input id="musik-search-input" class="tiktok-search-input" type="text" placeholder="Cari lagu JKT48..." onkeydown="if(event.key==='Enter') cariLaguSaavn()">
+        <button class="aktif" onclick="cariLaguSaavn()">Cari</button>
+      </div>
+      <div id="musik-search-hasil"></div>
+      <div id="favorit"></div>
+      <div id="single-terbaru"></div>
+      <div id="album"></div>
+      <div id="hasil"></div>
+    </div>`;
+  renderFavorit();
+  muatSingleTerbaru();
+  muatAlbum();
+}
+
+async function cariLaguSaavn(){
+  const inputEl = document.getElementById("musik-search-input");
+  const hasilEl = document.getElementById("musik-search-hasil");
+  if(!hasilEl) return;
+  const kataKunci = (inputEl ? inputEl.value : "").trim();
+  if(!kataKunci){
+    hasilEl.innerHTML = "";
+    return;
+  }
+  hasilEl.innerHTML = `<p style="font-size:0.85rem;color:#9ca3af;margin-bottom:14px;">Mencari lagu JKT48...</p>`;
+  try{
+    const url = "https://saavn.dev/api/search/songs?query=" + encodeURIComponent("JKT48 " + kataKunci) + "&limit=20&page=1";
+    const r = await fetchTimeout(url);
+    const data = await r.json();
+    const results = (data && data.data && Array.isArray(data.data.results)) ? data.data.results : [];
+    const filtered = results.filter(x => {
+      const artis = x.artists && Array.isArray(x.artists.primary) && x.artists.primary[0] && x.artists.primary[0].name
+        ? String(x.artists.primary[0].name)
+        : "";
+      return artis.toLowerCase().includes("jkt48");
+    });
+    if(!filtered.length){
+      hasilEl.innerHTML = `<p style="font-size:0.9rem;color:#fca5a5;margin-bottom:14px;">Lagu JKT48 nggak ketemu.</p>`;
+      return;
+    }
+    const listCari = filtered.map(x => ({
+      id: x.id,
+      name: x.name || "",
+      artist: x.artists && Array.isArray(x.artists.primary) && x.artists.primary[0] ? (x.artists.primary[0].name || "") : "",
+      album: x.album && x.album.name ? x.album.name : "",
+      img: Array.isArray(x.image) && x.image.length ? x.image[x.image.length - 1].url : "",
+      audio: Array.isArray(x.downloadUrl) && x.downloadUrl.length ? x.downloadUrl[x.downloadUrl.length - 1].url : ""
+    }));
+    window._searchSongs = listCari;
+    const ph = "https://placehold.co/96x96/1c1c28/ff6b9d?text=♪";
+    hasilEl.innerHTML = `<h4 class="musik-title">Hasil Pencarian</h4>` + listCari.map((x, idx) => {
+      return `<div class="musik-song-card" data-song-id="${x.id}" onclick="window._albumSongs = window._searchSongs; putarLaguDaftar(${idx})">
+        <div class="musik-song-top">
+          <img class="musik-song-cover" src="${x.img || ph}" alt="${x.name}" onerror="this.src='${ph}'">
+          <div class="musik-song-info">
+            <h3>${x.name}</h3>
+            <p>${x.artist}</p>
+          </div>
+          <div class="eq-bars"><span></span><span></span><span></span></div>
+        </div>
+      </div>`;
+    }).join("");
+  }catch(e){
+    hasilEl.innerHTML = `<p style="font-size:0.9rem;color:#fca5a5;margin-bottom:14px;">Lagu JKT48 nggak ketemu.</p>`;
+  }
+}
+
+async function muatSingleTerbaru(){
+  const div = document.getElementById("single-terbaru");
+  if(!div) return;
+  const daftarJudul = [
+    "Bagai Cinta Pertama",
+    "Ayo Senyumlah",
+    "My Venture",
+    "12 Seconds",
+    "Dekat Namun Jauh",
+    "WAKAKA PEOPLE"
+  ];
+  const ytIds = {
+    "Bagai Cinta Pertama": "pgctulw9RQc",
+    "Ayo Senyumlah": "U1BDaJkCRKQ",
+    "My Venture": "R5ORmQkniSc"
+  };
+  div.style.display = "block";
+  div.innerHTML = `<h4 class="musik-title">Single Terbaru</h4><p style="font-size:0.85rem;color:#9ca3af;margin-bottom:14px;">Memuat single terbaru...</p>`;
+  const daftarSingle = [];
+  const htmlBagian = [];
+  const activeSong = window._albumSongs && window._currentSongIdx >= 0 ? window._albumSongs[window._currentSongIdx] : null;
+  const ph = "https://placehold.co/96x96/1c1c28/ff6b9d?text=♪";
+
+  for(const judul of daftarJudul){
+    try{
+      const r = await fetchTimeout("https://jiosaavn-api-by-aneesh.vercel.app/api/search/songs?query=" + encodeURIComponent(judul + " JKT48"));
+      const data = await r.json();
+      const results = (data.data && data.data.results) || [];
+      const cocok = results.find(x => {
+        const namaCocok = (x.name || "").toLowerCase().includes(judul.toLowerCase());
+        const artisList = (x.artists && x.artists.primary) || [];
+        const artisCocok = artisList.some(a => (a.name || "").toLowerCase().includes("jkt48"));
+        return namaCocok && artisCocok;
+      });
+      if(!cocok){
+        const judulEsc = judul.replace(/'/g, "\\'").replace(/"/g, "&quot;");
+        const ytId = ytIds[judul] || "";
+        const coverHtml = ytId
+          ? `<img class="musik-song-cover" src="https://img.youtube.com/vi/${ytId}/hqdefault.jpg" alt="${judulEsc}" onerror="this.src='${ph}'">`
+          : `<div class="musik-song-cover" style="display:flex;align-items:center;justify-content:center;font-size:1.2rem;background:rgba(255,46,126,0.18);">▶</div>`;
+        htmlBagian.push(`<div class="musik-song-card" onclick="event.stopPropagation(); putarSingleYouTube('${judulEsc}')">
+          <div class="musik-song-top">
+            ${coverHtml}
+            <div class="musik-song-info">
+              <h3>${judul}</h3>
+              <p>JKT48 • via YouTube</p>
+            </div>
+          </div>
+        </div>`);
+        continue;
+      }
+      const lagu = {
+        id: cocok.id,
+        name: cocok.name || "",
+        artist: cocok.artists && cocok.artists.primary && cocok.artists.primary[0] ? cocok.artists.primary[0].name : "",
+        album: cocok.album && cocok.album.name ? cocok.album.name : "",
+        img: cocok.image && cocok.image.length ? cocok.image[cocok.image.length - 1].url : "",
+        audio: cocok.downloadUrl && cocok.downloadUrl.length ? cocok.downloadUrl[cocok.downloadUrl.length - 1].url : ""
+      };
+      const idx = daftarSingle.length;
+      daftarSingle.push(lagu);
+      const fav = isFavorit(lagu.id);
+      const isPlaying = activeSong && String(activeSong.id) === String(lagu.id);
+      htmlBagian.push(`<div class="musik-song-card ${isPlaying ? 'playing' : ''}" data-song-id="${lagu.id}" onclick="window._albumSongs = window._singleTerbaruSongs; putarLaguDaftar(${idx})">
+        <div class="musik-song-top">
+          <img class="musik-song-cover" src="${lagu.img || ph}" onerror="this.src='${ph}'">
+          <div class="musik-song-info">
+            <h3>${lagu.name}</h3>
+            <p>${lagu.artist}</p>
+          </div>
+          <div class="eq-bars"><span></span><span></span><span></span></div>
+          <button class="musik-fav-btn ${fav ? 'is-fav' : ''}" data-fav-id="${lagu.id}" onclick="event.stopPropagation(); toggleFavoritObj(${idx}, 'single')" aria-label="Favorit">${fav ? "♥" : "♡"}</button>
+        </div>
+      </div>`);
+    }catch(e){}
+  }
+  window._singleTerbaruSongs = daftarSingle;
+  div.innerHTML = `<h4 class="musik-title">Single Terbaru</h4>` + htmlBagian.join("");
+}
+
+function putarSingleYouTube(judul){
+  const ytIds = {
+    "Bagai Cinta Pertama": "pgctulw9RQc",
+    "Ayo Senyumlah": "U1BDaJkCRKQ",
+    "My Venture": "R5ORmQkniSc"
+  };
+  const ytId = ytIds[judul];
+  if(!ytId){
+    window.open("https://www.youtube.com/results?search_query=" + encodeURIComponent(judul + " JKT48"), "_blank");
+    return;
+  }
+  window.open("https://www.youtube.com/watch?v=" + ytId, "_blank");
+}
+
+const FAV_KEY = "auvalys_fav";
+window._isShuffle = false;
+window._isRepeat = false;
+
+function getFavorit(){
+  try{
+    const raw = localStorage.getItem(FAV_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  }catch(e){
+    return [];
+  }
+}
+
+function saveFavorit(arr){
+  try{
+    localStorage.setItem(FAV_KEY, JSON.stringify(arr));
+  }catch(e){}
+}
+
+function isFavorit(id){
+  return getFavorit().some(x => String(x.id) === String(id));
+}
+
+function renderFavorit(){
+  const favDiv = document.getElementById("favorit");
+  if(!favDiv) return;
+  const favs = getFavorit();
+  if(!favs.length){
+    favDiv.innerHTML = "";
+    favDiv.style.display = "none";
+    return;
+  }
+  const activeSong = window._albumSongs && window._currentSongIdx >= 0 ? window._albumSongs[window._currentSongIdx] : null;
+  const ph = "https://placehold.co/96x96/1c1c28/ff6b9d?text=♪";
+  favDiv.style.display = "block";
+  favDiv.innerHTML = `<h4 class="musik-title">Favorit</h4>` + favs.map((x, idx) => {
+    const isPlaying = activeSong && String(activeSong.id) === String(x.id);
+    return `<div class="musik-song-card ${isPlaying ? 'playing' : ''}" data-song-id="${x.id}" onclick="putarDariFavorit(${idx})">
+      <div class="musik-song-top">
+        <img class="musik-song-cover" src="${x.img || ph}" onerror="this.src='${ph}'">
+        <div class="musik-song-info">
+          <h3>${x.name}</h3>
+          <p>${x.artist}</p>
+        </div>
+        <div class="eq-bars"><span></span><span></span><span></span></div>
+        <button class="musik-fav-btn is-fav" onclick="event.stopPropagation(); toggleFavoritObj(${idx}, 'fav')" aria-label="Hapus Favorit">♥</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function putarDariFavorit(idx){
+  window._albumSongs = getFavorit();
+  putarLaguDaftar(idx);
+}
+
+function toggleFavoritObj(idx, sumber){
+  const list = sumber === "fav" ? getFavorit() : (sumber === "single" ? (window._singleTerbaruSongs || []) : (window._currentAlbumSongs || window._albumSongs || []));
+  const lagu = list[idx];
+  if(!lagu) return;
+  let favs = getFavorit();
+  const adaIdx = favs.findIndex(x => String(x.id) === String(lagu.id));
+  if(adaIdx >= 0){
+    favs.splice(adaIdx, 1);
+  } else {
+    favs.push(lagu);
+  }
+  saveFavorit(favs);
+  const nowFav = isFavorit(lagu.id);
+  document.querySelectorAll(`.musik-fav-btn[data-fav-id="${lagu.id}"]`).forEach(btn => {
+    btn.classList.toggle("is-fav", nowFav);
+    btn.textContent = nowFav ? "♥" : "♡";
+  });
+  renderFavorit();
+}
+
+function toggleShuffle(){
+  window._isShuffle = !window._isShuffle;
+  const btn = document.getElementById("mp-shuffle-btn");
+  if(btn) btn.classList.toggle("aktif-mode", window._isShuffle);
+}
+
+function toggleRepeat(){
+  window._isRepeat = !window._isRepeat;
+  const btn = document.getElementById("mp-repeat-btn");
+  if(btn) btn.classList.toggle("aktif-mode", window._isRepeat);
+}
+
+async function muatAlbum(){
+  const albumDiv = document.getElementById("album");
+  const hasilDiv = document.getElementById("hasil");
+  if(hasilDiv) hasilDiv.innerHTML = "";
+  albumDiv.style.display = "block";
+  renderFavorit();
+  albumDiv.innerHTML = "Memuat album JKT48...";
+  try{
+    const rArtist = await fetchTimeout("https://jiosaavn-api-by-aneesh.vercel.app/api/search/artists?query=JKT48");
+    const dArtist = await rArtist.json();
+    const artistList = (dArtist.data && dArtist.data.results) || [];
+    const jkt = artistList.find(a => a.name === "JKT48");
+    if(!jkt){
+      albumDiv.innerHTML = "Artis JKT48 nggak ketemu.";
+      return;
+    }
+    const artistId = jkt.id;
+    const seenIds = new Set();
+    let grid = null;
+    let page = 0;
+    const ph = "https://placehold.co/300x300/1c1c28/ff6b9d?text=Album";
+
+    while(true){
+      const r = await fetchTimeout(`https://jiosaavn-api-by-aneesh.vercel.app/api/artists/${encodeURIComponent(artistId)}/albums?page=${page}`);
+      const data = await r.json();
+      const albums = (data.data && data.data.albums) || [];
+      if(!albums.length){
+        if(page === 0) albumDiv.innerHTML = "Album JKT48 nggak ketemu.";
+        break;
+      }
+      if(!grid){
+        albumDiv.innerHTML = `<h4 class="musik-title">Album JKT48</h4><div class="musik-album-grid" id="album-grid"></div>`;
+        grid = document.getElementById("album-grid");
+      }
+      const htmlBaru = albums
+        .filter(x => x.id && !seenIds.has(x.id))
+        .map(x => {
+          seenIds.add(x.id);
+          const img = x.image && x.image.length ? x.image[x.image.length - 1].url : "";
+          const nama = (x.name || "").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+          return `<div class="musik-album-card" onclick="bukaAlbum('${x.id}', '${nama}')">
+            <img src="${img || ph}" onerror="this.src='${ph}'">
+            <b>${x.name || ""}</b>
+          </div>`;
+        }).join("");
+      if(htmlBaru) grid.insertAdjacentHTML("beforeend", htmlBaru);
+      page++;
+    }
+  }catch(e){
+    albumDiv.innerHTML = "Error: " + e;
+  }
+}
+
+async function bukaAlbum(idAlbum, namaAlbum){
+  const albumDiv = document.getElementById("album");
+  const hasilDiv = document.getElementById("hasil");
+  if(albumDiv) albumDiv.style.display = "none";
+  const favDiv = document.getElementById("favorit");
+  if(favDiv) favDiv.style.display = "none";
+  const singleDiv = document.getElementById("single-terbaru");
+  if(singleDiv) singleDiv.style.display = "none";
+  hasilDiv.innerHTML = "Memuat lagu album...";
+  try{
+    const r = await fetchTimeout("https://jiosaavn-api-by-aneesh.vercel.app/api/albums?id=" + encodeURIComponent(idAlbum));
+    const data = await r.json();
+    const hasil = (data.data && data.data.songs) || [];
+    const btnKembali = `<button class="musik-btn-back" onclick="kembaliKeAlbum()">← Kembali ke album</button>`;
+    if(!hasil.length){
+      hasilDiv.innerHTML = btnKembali + "<p>Lagu di album ini nggak ketemu.</p>";
+      return;
+    }
+    const daftarLagu = hasil.map(x => ({
+      id: x.id,
+      name: x.name || "",
+      artist: x.artists && x.artists.primary && x.artists.primary[0] ? x.artists.primary[0].name : "",
+      album: x.album && x.album.name ? x.album.name : namaAlbum,
+      img: x.image && x.image.length ? x.image[x.image.length - 1].url : "",
+      audio: x.downloadUrl && x.downloadUrl.length ? x.downloadUrl[x.downloadUrl.length - 1].url : ""
+    }));
+    window._currentAlbumSongs = daftarLagu;
+    window._albumSongs = daftarLagu;
+    window._currentSongIdx = -1;
+    const ph = "https://placehold.co/96x96/1c1c28/ff6b9d?text=♪";
+    hasilDiv.innerHTML = btnKembali + `<h4 class="musik-title">${namaAlbum}</h4>` + daftarLagu.map((x, idx) => {
+      const fav = isFavorit(x.id);
+      return `<div class="musik-song-card" data-song-idx="${idx}" data-song-id="${x.id}" onclick="window._albumSongs = window._currentAlbumSongs; putarLaguDaftar(${idx})">
+        <div class="musik-song-top">
+          <img class="musik-song-cover" src="${x.img || ph}" onerror="this.src='${ph}'">
+          <div class="musik-song-info">
+            <h3>${x.name}</h3>
+            <p>${x.artist}</p>
+          </div>
+          <div class="eq-bars"><span></span><span></span><span></span></div>
+          <button class="musik-fav-btn ${fav ? 'is-fav' : ''}" data-fav-id="${x.id}" onclick="event.stopPropagation(); toggleFavoritObj(${idx}, 'album')" aria-label="Favorit">${fav ? "♥" : "♡"}</button>
+        </div>
+      </div>`;
+    }).join("");
+  }catch(e){
+    hasilDiv.innerHTML = "Error: " + e;
+  }
+}
+
+function formatWaktu(sec){
+  if(!isFinite(sec) || sec < 0) return "0:00";
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return m + ":" + String(s).padStart(2, "0");
+}
+
+function bukaFullPlayerMusik(){
+  const fp = document.getElementById("musik-full-player");
+  if(fp) fp.classList.add("open");
+}
+
+function tutupFullPlayerMusik(){
+  const fp = document.getElementById("musik-full-player");
+  if(fp) fp.classList.remove("open");
+}
+
+function updateMediaSession(lagu){
+  try{
+    if(!("mediaSession" in navigator)) return;
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: lagu.name || "KYN48 Musik",
+      artist: lagu.artist || "JKT48",
+      album: lagu.album || "JKT48",
+      artwork: lagu.img ? [{ src: lagu.img, sizes: "512x512", type: "image/jpeg" }] : []
+    });
+    navigator.mediaSession.setActionHandler("play", () => {
+      const aud = document.getElementById("mp-audio");
+      if(aud) aud.play().catch(() => {});
+    });
+    navigator.mediaSession.setActionHandler("pause", () => {
+      const aud = document.getElementById("mp-audio");
+      if(aud) aud.pause();
+    });
+    navigator.mediaSession.setActionHandler("previoustrack", () => prevLagu());
+    navigator.mediaSession.setActionHandler("nexttrack", () => nextLagu());
+    navigator.mediaSession.setActionHandler("seekto", (details) => {
+      const aud = document.getElementById("mp-audio");
+      if(aud && details && typeof details.seekTime === "number"){
+        aud.currentTime = details.seekTime;
+      }
+    });
+  }catch(e){}
+}
+
+function initMusikPlayer(){
+  if(window._mpReady) return;
+  window._mpReady = true;
+  const aud = document.getElementById("mp-audio");
+  const playBtn = document.getElementById("mp-play-btn");
+  const miniPlayBtn = document.getElementById("mini-play-btn");
+  const miniBar = document.getElementById("musik-bottom-player");
+  const miniFill = document.getElementById("mini-progress-fill");
+  const seek = document.getElementById("mp-seek");
+  const curEl = document.getElementById("mp-cur");
+  const durEl = document.getElementById("mp-dur");
+
+  aud.addEventListener("play", () => {
+    if(playBtn) playBtn.textContent = "⏸";
+    if(miniPlayBtn) miniPlayBtn.textContent = "⏸";
+    if(miniBar) miniBar.classList.add("is-playing");
+    try{ if("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing"; }catch(e){}
+  });
+  aud.addEventListener("pause", () => {
+    if(playBtn) playBtn.textContent = "▶";
+    if(miniPlayBtn) miniPlayBtn.textContent = "▶";
+    if(miniBar) miniBar.classList.remove("is-playing");
+    try{ if("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused"; }catch(e){}
+  });
+  aud.addEventListener("loadedmetadata", () => {
+    durEl.textContent = formatWaktu(aud.duration);
+    seek.max = aud.duration || 100;
+  });
+  aud.addEventListener("timeupdate", () => {
+    const t = aud.currentTime;
+    curEl.textContent = formatWaktu(t);
+    if(isFinite(aud.duration) && aud.duration > 0){
+      seek.max = aud.duration;
+      seek.value = t;
+      if(miniFill) miniFill.style.width = ((t / aud.duration) * 100).toFixed(2) + "%";
+    }
+    const baris = window._mpLyricsData || [];
+    const div = document.getElementById("mp-lyrics");
+    if(baris.length && div){
+      let idx = -1;
+      for(let i = 0; i < baris.length; i++){
+        if(baris[i].waktu <= t) idx = i;
+        else break;
+      }
+      if(idx < 0) return;
+
+      if(idx !== window._mpActiveLyricIdx){
+        window._mpActiveLyricIdx = idx;
+        const aktifTeks = baris[idx].teks || "";
+        const nextTeks = baris[idx + 1] ? baris[idx + 1].teks : "";
+        const words = aktifTeks.trim() ? aktifTeks.trim().split(/\s+/) : [];
+        div.innerHTML =
+          `<div class="lyric-active-line">${words.map(w => `<span class="lyric-word">${w}</span>`).join(" ")}</div>` +
+          (nextTeks ? `<div class="lyric-next-line">${nextTeks}</div>` : "");
+        window._mpWordElems = div.querySelectorAll(".lyric-word");
+      }
+
+      const wordElems = window._mpWordElems || [];
+      if(wordElems.length){
+        const startT = baris[idx].waktu;
+        const endT = baris[idx + 1] ? baris[idx + 1].waktu : (isFinite(aud.duration) && aud.duration > startT ? aud.duration : startT + 4);
+        const durBaris = Math.max(endT - startT, 0.5);
+        const step = durBaris / wordElems.length;
+        const doneCount = Math.floor((t - startT) / step) + 1;
+        wordElems.forEach((el, i) => {
+          el.classList.toggle("done", i < doneCount);
+        });
+      }
+    }
+  });
+  aud.addEventListener("ended", () => {
+    if(window._isRepeat){
+      aud.currentTime = 0;
+      aud.play().catch(() => {});
+      return;
+    }
+    nextLagu();
+  });
+  aud.addEventListener("error", () => {
+    const list = window._albumSongs || [];
+    if(list.length > 1){
+      setTimeout(() => nextLagu(), 400);
+    }
+  });
+}
+
+function mintaIzinNotifSekali(){
+  try{
+    if(window._notifAsked) return;
+    window._notifAsked = true;
+    if("Notification" in window && Notification.permission === "default"){
+      Notification.requestPermission().catch(() => {});
+    }
+  }catch(e){}
+}
+
+function putarLaguDaftar(idx){
+  const list = window._albumSongs || [];
+  if(!list.length || idx < 0 || idx >= list.length) return;
+  initMusikPlayer();
+  mintaIzinNotifSekali();
+  window._currentSongIdx = idx;
+  const lagu = list[idx];
+
+  document.querySelectorAll(".musik-song-card").forEach(el => {
+    el.classList.toggle("playing", el.dataset.songId ? String(el.dataset.songId) === String(lagu.id) : Number(el.dataset.songIdx) === idx);
+  });
+
+  const bar = document.getElementById("musik-bottom-player");
+  if(bar) bar.classList.add("show");
+  const ph = "https://placehold.co/260x260/1c1c28/ff6b9d?text=♪";
+  document.getElementById("mp-cover").src = lagu.img || ph;
+  document.getElementById("mp-title").textContent = lagu.name;
+  document.getElementById("mp-artist").textContent = lagu.artist || "JKT48";
+  document.getElementById("mini-cover").src = lagu.img || ph;
+  document.getElementById("mini-title").textContent = lagu.name;
+  document.getElementById("mini-artist").textContent = lagu.artist || "JKT48";
+
+  const aud = document.getElementById("mp-audio");
+  aud.src = lagu.audio;
+  aud.play().catch(() => {});
+
+  updateMediaSession(lagu);
+  updateTombolMV(lagu.name);
+  muatLirikPlayer(lagu.name);
+}
+
+const DAFTAR_MV_ID = {
+  "Bagai Cinta Pertama": "pgctulw9RQc",
+  "Ayo Senyumlah": "U1BDaJkCRKQ",
+  "My Venture": "R5ORmQkniSc"
+};
+
+function cariMvId(namaLagu){
+  const teks = (namaLagu || "").toLowerCase();
+  for(const [judul, id] of Object.entries(DAFTAR_MV_ID)){
+    if(teks.includes(judul.toLowerCase())) return id;
+  }
+  return "";
+}
+
+function updateTombolMV(namaLagu){
+  const btn = document.getElementById("mp-mv-btn");
+  const msg = document.getElementById("mp-mv-msg");
+  if(msg) msg.textContent = "";
+  if(!btn) return;
+  const mvId = cariMvId(namaLagu);
+  btn.classList.toggle("aktif-mv", Boolean(mvId));
+  btn.dataset.mvId = mvId;
+}
+
+function klikLihatMV(){
+  const btn = document.getElementById("mp-mv-btn");
+  const msg = document.getElementById("mp-mv-msg");
+  const mvId = btn ? btn.dataset.mvId : "";
+  if(!mvId){
+    if(msg) msg.textContent = "MV lagu ini belum ada.";
+    return;
+  }
+  const aud = document.getElementById("mp-audio");
+  const detik = aud && isFinite(aud.currentTime) ? Math.floor(aud.currentTime) : 0;
+  if(aud) aud.pause();
+  window.open(`https://www.youtube.com/watch?v=${mvId}&t=${detik}s`, "_blank");
+}
+
+function togglePlayLagu(){
+  const aud = document.getElementById("mp-audio");
+  if(!aud.src) return;
+  if(aud.paused) aud.play().catch(() => {});
+  else aud.pause();
+}
+
+function prevLagu(){
+  const list = window._albumSongs || [];
+  if(!list.length) return;
+  const idx = (window._currentSongIdx - 1 + list.length) % list.length;
+  putarLaguDaftar(idx);
+}
+
+function nextLagu(){
+  const list = window._albumSongs || [];
+  if(!list.length) return;
+  let idx;
+  if(window._isShuffle && list.length > 1){
+    do {
+      idx = Math.floor(Math.random() * list.length);
+    } while(idx === window._currentSongIdx);
+  } else {
+    idx = (window._currentSongIdx + 1) % list.length;
+  }
+  putarLaguDaftar(idx);
+}
+
+function seekLagu(val){
+  const aud = document.getElementById("mp-audio");
+  if(isFinite(aud.duration)){
+    aud.currentTime = Number(val);
+  }
+}
+
+async function muatLirikPlayer(namaLagu){
+  const div = document.getElementById("mp-lyrics");
+  window._mpLyricsData = [];
+  window._mpLyricsElems = [];
+  window._mpActiveLyricIdx = -1;
+  if(!div) return;
+  div.innerHTML = "Mencari lirik...";
+  try{
+    const r = await fetchTimeout("https://lrclib.net/api/search?track_name=" + encodeURIComponent(namaLagu) + "&artist_name=JKT48");
+    const data = await r.json();
+    const cocok = Array.isArray(data) ? data.find(item => item.syncedLyrics) : null;
+    if(!cocok){
+      div.innerHTML = "Lirik sinkron nggak ada.";
+      return;
+    }
+    const baris = [];
+    cocok.syncedLyrics.split("\n").forEach(line => {
+      const m = line.match(/\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)/);
+      if(m){
+        const waktu = parseInt(m[1], 10) * 60 + parseFloat(m[2]);
+        baris.push({ waktu, teks: m[3] });
+      }
+    });
+    if(!baris.length){
+      div.innerHTML = "Lirik sinkron nggak ada.";
+      return;
+    }
+    window._mpLyricsData = baris;
+    const aktifTeks = baris[0].teks || "";
+    const nextTeks = baris[1] ? baris[1].teks : "";
+    const words = aktifTeks.trim() ? aktifTeks.trim().split(/\s+/) : [];
+    div.innerHTML =
+      `<div class="lyric-active-line">${words.map(w => `<span class="lyric-word">${w}</span>`).join(" ")}</div>` +
+      (nextTeks ? `<div class="lyric-next-line">${nextTeks}</div>` : "");
+    window._mpWordElems = div.querySelectorAll(".lyric-word");
+    window._mpActiveLyricIdx = 0;
+  }catch(e){
+    div.innerHTML = "Lirik sinkron nggak ada.";
+  }
+}
+
+function kembaliKeAlbum(){
+  const albumDiv = document.getElementById("album");
+  const hasilDiv = document.getElementById("hasil");
+  const singleDiv = document.getElementById("single-terbaru");
+  if(hasilDiv) hasilDiv.innerHTML = "";
+  if(albumDiv) albumDiv.style.display = "block";
+  if(singleDiv) singleDiv.style.display = "block";
+  renderFavorit();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* === IDN LIVE + MULTIPLAYER === */
+window._multiSelectMode = false;
+window._multiSelectedIdx = [];
+window._multiTiles = [];
+window._multiPipActive = false;
+window._multiPipRaf = null;
+window._multiAudioCtx = null;
+window._multiAudioDest = null;
+
+function renderDaftarLive(){
+  const listEl = document.getElementById("list");
+  const liveItems = window._nowLiveItems || [];
+  const headerHtml = `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+    <h3 style="margin:0;color:#fff;font-size:1rem;">Sedang Live (${liveItems.length})</h3>
+    <div style="display:flex;gap:8px;">
+      <button type="button" class="${window._multiSelectMode ? 'aktif' : ''}" onclick="toggleModePilihMulti()">Multi</button>
+      <button type="button" onclick="muatLive()">↻ Refresh</button>
+    </div>
+  </div>`;
+
+  const selectBarHtml = window._multiSelectMode
+    ? `<div class="multi-select-bar">
+        <span style="font-size:0.8rem;color:#fff;">Pilih maksimal 4 live (${window._multiSelectedIdx.length}/4)</span>
+        <div style="display:flex;gap:6px;">
+          <button type="button" onclick="toggleModePilihMulti()">Batal</button>
+          <button type="button" class="aktif" onclick="mulaiModeMulti()">Tonton (${window._multiSelectedIdx.length})</button>
+        </div>
+      </div>`
+    : "";
+
+  if(!liveItems.length){
+    listEl.innerHTML = headerHtml + `<div class="card"><p style="color:var(--text-muted);margin:0;">Tidak ada yang live saat ini.</p></div>`;
+    return;
+  }
+
+  const cardsHtml = `<div class="grid-2">` + liveItems.map((item, idx) => {
+    const nama = item.name || item.member_name || (item.member && item.member.name) || item.username || "Member";
+    const tipeRaw = String(item.type || item.platform || (item.slug ? "idn" : "showroom")).toLowerCase();
+    const isIdn = tipeRaw.includes("idn");
+    const platform = isIdn ? "IDN" : "Showroom";
+    const judul = item.title || item.live_title || item.main_name || "";
+    const rawViewers = item.view_count ?? item.viewer_num ?? item.viewers ?? (item.live_info && item.live_info.viewers && (typeof item.live_info.viewers === "object" ? item.live_info.viewers.num : item.live_info.viewers));
+    const viewersNum = Number(rawViewers);
+    const viewersText = rawViewers !== undefined && rawViewers !== null && rawViewers !== "" && !Number.isNaN(viewersNum)
+      ? `👁 ${viewersNum.toLocaleString("id-ID")}`
+      : "";
+    const thumb = item.image || item.thumbnail || item.img || item.img_alt || (item.member && item.member.img) || "";
+    const ph = `https://placehold.co/320x400/1c1c28/ff6b9d?text=${encodeURIComponent(nama)}`;
+    const streamUrl = cariStreamLiveItem(item);
+    const extInfo = getExternalLiveInfo(item);
+    const externalUrl = extInfo.url;
+    const isSelected = window._multiSelectedIdx.includes(idx);
+
+    return `<div class="live-card ${isSelected ? 'multi-selected' : ''}" onclick="${window._multiSelectMode ? `togglePilihLiveMulti(${idx})` : ''}">
+      <div class="live-thumb-wrap">
+        <img src="${thumb || ph}" alt="${nama}" onerror="this.src='${ph}'">
+        <span class="live-badge"><span class="live-badge-dot"></span>LIVE • ${platform}</span>
+      </div>
+      <div class="live-card-body">
+        <div class="live-card-name">${nama}</div>
+        ${judul ? `<div class="live-card-title">${judul}</div>` : ""}
+        ${viewersText ? `<div class="live-card-viewers">${viewersText}</div>` : ""}
+        ${window._multiSelectMode
+          ? `<button type="button" class="${isSelected ? 'aktif' : ''}" style="margin-top:6px;width:100%;font-size:0.74rem;padding:6px;">${isSelected ? '✓ Terpilih' : '+ Pilih'}</button>`
+          : `<div class="live-btn-row">
+              ${streamUrl ? `<button type="button" class="aktif" onclick="event.stopPropagation(); tontonLiveItem(${idx})">Tonton</button>` : ""}
+              ${externalUrl ? `<a href="${externalUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${platform}</a>` : ""}
+            </div>`}
+      </div>
+    </div>`;
+  }).join("") + `</div>`;
+
+  listEl.innerHTML = headerHtml + selectBarHtml + cardsHtml;
+}
+
+async function muatLive(){
+  const listEl = document.getElementById("list");
+  const playerEl = document.getElementById("player");
+  if(playerEl) playerEl.innerHTML = "";
+  window._multiSelectMode = false;
+  window._multiSelectedIdx = [];
+  listEl.innerHTML = renderLoading("Memuat data Live...", "grid2", 4);
+
+  try{
+    if(!Array.isArray(window._membersCache) || !window._membersCache.length){
+      try{
+        const mData = await ambilJSON("/member");
+        window._membersCache = ambilArray(mData, "members");
+      }catch(mErr){}
+    }
+    const data = await ambilJSON("/now_live?group=jkt48");
+    const liveItems = ambilArray(data, "live");
+    window._nowLiveItems = liveItems;
+    renderDaftarLive();
+  }catch(e){
+    listEl.innerHTML = `<div class="card"><p style="color:#fca5a5;margin:0 0 10px;">Gagal memuat live: ${e.message || e}</p><button style="width:auto;" onclick="muatLive()">Coba Lagi</button></div>`;
+  }
+}
+
+function toggleModePilihMulti(){
+  const liveItems = window._nowLiveItems || [];
+  if(!window._multiSelectMode && liveItems.length < 2){
+    alert("Butuh minimal 2 live");
+    return;
+  }
+  window._multiSelectMode = !window._multiSelectMode;
+  window._multiSelectedIdx = [];
+  renderDaftarLive();
+}
+
+function togglePilihLiveMulti(idx){
+  const pos = window._multiSelectedIdx.indexOf(idx);
+  if(pos >= 0){
+    window._multiSelectedIdx.splice(pos, 1);
+  } else {
+    if(window._multiSelectedIdx.length >= 4){
+      alert("Maksimal 4 live");
+      return;
+    }
+    window._multiSelectedIdx.push(idx);
+  }
+  renderDaftarLive();
+}
+
+function mulaiModeMulti(){
+  if(window._multiSelectedIdx.length < 2){
+    alert("Butuh minimal 2 live");
+    return;
+  }
+  const items = window._multiSelectedIdx.map(i => (window._nowLiveItems || [])[i]).filter(Boolean);
+  window._multiTiles = items.map((item, k) => ({
+    id: "mt-" + Date.now() + "-" + k,
+    name: item.name || item.member_name || (item.member && item.member.name) || item.username || "Member",
+    streamUrl: cariStreamLiveItem(item),
+    muted: true,
+    volume: 1,
+    hls: null,
+    videoEl: null,
+    audioSrc: null
+  }));
+  window._multiSelectMode = false;
+  window._multiSelectedIdx = [];
+
+  const overlay = document.getElementById("multi-stage-overlay");
+  if(overlay) overlay.classList.add("active");
+  const pipBtn = document.getElementById("btn-pip-multi");
+  if(pipBtn) pipBtn.style.display = pipDidukung() ? "inline-flex" : "none";
+  const pipMsg = document.getElementById("pip-multi-msg");
+  if(pipMsg) pipMsg.textContent = pipDidukung() ? "" : "PiP tidak didukung di perangkat ini";
+
+  renderGridMulti();
+}
+
+function renderGridMulti(){
+  const grid = document.getElementById("multi-grid");
+  if(!grid) return;
+  const tiles = window._multiTiles || [];
+  if(!tiles.length){
+    keluarModeMulti();
+    return;
+  }
+  grid.className = "multi-grid count-" + Math.min(tiles.length, 4);
+  grid.innerHTML = tiles.map(t => `
+    <div id="wrap-${t.id}" class="multi-tile ${!t.muted ? 'sound-on' : ''}">
+      <video id="vid-${t.id}" playsinline autoplay ${t.muted ? 'muted' : ''}></video>
+      <div class="multi-tile-hud">
+        <span class="multi-tile-name">${t.name}</span>
+        <button type="button" class="multi-tile-btn" onclick="toggleSuaraKotakMulti('${t.id}')" title="Mute/Unmute">${t.muted ? '🔇' : '🔊'}</button>
+        <input type="range" class="multi-tile-vol" min="0" max="1" step="0.05" value="${t.volume}" oninput="aturVolumeKotakMulti('${t.id}', this.value)">
+        ${pipDidukung() ? `<button type="button" class="multi-tile-btn" onclick="pipKotakMulti('${t.id}')" title="PiP">PiP</button>` : ""}
+        <button type="button" class="multi-tile-btn" onclick="fullscreenKotakMulti('${t.id}')" title="Fullscreen">⛶</button>
+        <button type="button" class="multi-tile-btn" onclick="tutupKotakMulti('${t.id}')" title="Tutup">✕</button>
+      </div>
+      <div id="status-${t.id}" class="multi-tile-status" style="display:none;">
+        <span>Live berakhir / gagal dimuat</span>
+        <button type="button" class="multi-tile-btn" onclick="tutupKotakMulti('${t.id}')">Tutup</button>
+      </div>
+    </div>
+  `).join("");
+
+  tiles.forEach(t => pasangStreamKeKotakMulti(t));
+}
+
+function pasangStreamKeKotakMulti(t){
+  const vid = document.getElementById("vid-" + t.id);
+  const statusEl = document.getElementById("status-" + t.id);
+  if(!vid) return;
+  t.videoEl = vid;
+  vid.muted = t.muted;
+  vid.volume = t.volume;
+
+  if(!t.streamUrl){
+    if(statusEl) statusEl.style.display = "flex";
+    return;
+  }
+
+  const proxied = PROXY_BASE + encodeURIComponent(t.streamUrl);
+  if(t.hls){
+    try{ t.hls.destroy(); }catch(e){}
+    t.hls = null;
+  }
+  try{
+    if(window.Hls && Hls.isSupported()){
+      const hls = new Hls();
+      t.hls = hls;
+      hls.loadSource(proxied);
+      hls.attachMedia(vid);
+      hls.on(Hls.Events.MANIFEST_PARSED, () => vid.play().catch(() => {}));
+      hls.on(Hls.Events.ERROR, (ev, errData) => {
+        if(errData && errData.fatal && statusEl){
+          statusEl.style.display = "flex";
+        }
+      });
+    } else {
+      vid.src = proxied;
+      vid.onerror = () => { if(statusEl) statusEl.style.display = "flex"; };
+      vid.play().catch(() => {});
+    }
+  }catch(e){
+    if(statusEl) statusEl.style.display = "flex";
+  }
+}
+
+function toggleSuaraKotakMulti(id){
+  const t = (window._multiTiles || []).find(x => x.id === id);
+  if(!t) return;
+  t.muted = !t.muted;
+  if(t.videoEl) t.videoEl.muted = t.muted;
+  const wrap = document.getElementById("wrap-" + id);
+  if(wrap) wrap.classList.toggle("sound-on", !t.muted);
+  const btn = wrap ? wrap.querySelector(".multi-tile-btn") : null;
+  if(btn) btn.textContent = t.muted ? "🔇" : "🔊";
+}
+
+function aturVolumeKotakMulti(id, val){
+  const t = (window._multiTiles || []).find(x => x.id === id);
+  if(!t) return;
+  t.volume = Number(val);
+  if(t.videoEl) t.videoEl.volume = t.volume;
+}
+
+function muteSemuaMulti(){
+  (window._multiTiles || []).forEach(t => {
+    t.muted = true;
+    if(t.videoEl) t.videoEl.muted = true;
+    const wrap = document.getElementById("wrap-" + t.id);
+    if(wrap){
+      wrap.classList.remove("sound-on");
+      const btn = wrap.querySelector(".multi-tile-btn");
+      if(btn) btn.textContent = "🔇";
+    }
+  });
+}
+
+function bunyikanSemuaMulti(){
+  (window._multiTiles || []).forEach(t => {
+    t.muted = false;
+    if(t.videoEl) t.videoEl.muted = false;
+    const wrap = document.getElementById("wrap-" + t.id);
+    if(wrap){
+      wrap.classList.add("sound-on");
+      const btn = wrap.querySelector(".multi-tile-btn");
+      if(btn) btn.textContent = "🔊";
+    }
+  });
+}
+
+function pipKotakMulti(id){
+  const t = (window._multiTiles || []).find(x => x.id === id);
+  if(t && t.videoEl) togglePipVideo(t.videoEl);
+}
+
+function fullscreenKotakMulti(id){
+  const wrap = document.getElementById("wrap-" + id);
+  if(!wrap) return;
+  try{
+    if(document.fullscreenElement === wrap) document.exitFullscreen();
+    else if(wrap.requestFullscreen) wrap.requestFullscreen();
+  }catch(e){}
+}
+
+function tutupKotakMulti(id){
+  const idx = (window._multiTiles || []).findIndex(x => x.id === id);
+  if(idx < 0) return;
+  const t = window._multiTiles[idx];
+  if(t.hls){ try{ t.hls.destroy(); }catch(e){} t.hls = null; }
+  if(t.videoEl){ try{ t.videoEl.pause(); t.videoEl.removeAttribute("src"); t.videoEl.load(); }catch(e){} }
+  window._multiTiles.splice(idx, 1);
+  renderGridMulti();
+}
+
+function hentikanPipMulti(){
+  window._multiPipActive = false;
+  if(window._multiPipRaf){
+    cancelAnimationFrame(window._multiPipRaf);
+    window._multiPipRaf = null;
+  }
+  const pipVid = document.getElementById("pip-multi-video");
+  if(pipVid){
+    try{
+      if(document.pictureInPictureElement === pipVid) document.exitPictureInPicture().catch(() => {});
+      pipVid.srcObject = null;
+    }catch(e){}
+  }
+}
+
+async function togglePipMulti(){
+  try{
+    if(!pipDidukung()){
+      const msg = document.getElementById("pip-multi-msg");
+      if(msg) msg.textContent = "PiP tidak didukung";
+      return;
+    }
+    if(window._multiPipActive){
+      hentikanPipMulti();
+      return;
+    }
+    const canvas = document.getElementById("pip-multi-canvas");
+    const pipVid = document.getElementById("pip-multi-video");
+    if(!canvas || !canvas.captureStream || !pipVid) return;
+
+    const ctx = canvas.getContext("2d");
+    window._multiPipActive = true;
+
+    function gambarFrame(){
+      if(!window._multiPipActive) return;
+      const tiles = window._multiTiles || [];
+      ctx.fillStyle = "#000";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const n = tiles.length;
+      const rects = n === 1
+        ? [{ x: 0, y: 0, w: 960, h: 540 }]
+        : n === 2
+        ? [{ x: 0, y: 0, w: 960, h: 270 }, { x: 0, y: 270, w: 960, h: 270 }]
+        : n === 3
+        ? [{ x: 0, y: 0, w: 960, h: 300 }, { x: 0, y: 300, w: 480, h: 240 }, { x: 480, y: 300, w: 480, h: 240 }]
+        : [{ x: 0, y: 0, w: 480, h: 270 }, { x: 480, y: 0, w: 480, h: 270 }, { x: 0, y: 270, w: 480, h: 270 }, { x: 480, y: 270, w: 480, h: 270 }];
+
+      tiles.forEach((t, i) => {
+        const r = rects[i];
+        if(!r) return;
+        if(t.videoEl && t.videoEl.readyState >= 2){
+          ctx.drawImage(t.videoEl, r.x, r.y, r.w, r.h);
+        }
+        ctx.fillStyle = "rgba(0,0,0,0.6)";
+        ctx.fillRect(r.x + 8, r.y + r.h - 28, Math.min(200, r.w - 16), 22);
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 13px sans-serif";
+        ctx.fillText(t.name || "Member", r.x + 14, r.y + r.h - 12);
+      });
+
+      window._multiPipRaf = requestAnimationFrame(gambarFrame);
+    }
+    gambarFrame();
+
+    const stream = canvas.captureStream(30);
+    pipVid.srcObject = stream;
+    pipVid.onleavepictureinpicture = hentikanPipMulti;
+    await pipVid.play();
+    await pipVid.requestPictureInPicture();
+  }catch(e){
+    hentikanPipMulti();
+  }
+}
+
+function keluarModeMulti(){
+  hentikanPipMulti();
+  (window._multiTiles || []).forEach(t => {
+    if(t.hls){ try{ t.hls.destroy(); }catch(e){} t.hls = null; }
+    if(t.videoEl){ try{ t.videoEl.pause(); t.videoEl.removeAttribute("src"); t.videoEl.load(); }catch(e){} }
+  });
+  window._multiTiles = [];
+  const overlay = document.getElementById("multi-stage-overlay");
+  if(overlay) overlay.classList.remove("active");
+  renderDaftarLive();
+}
+
+function hentikanPollingKomentarLive(){
+  if(window._liveCommentTimer){
+    clearInterval(window._liveCommentTimer);
+    window._liveCommentTimer = null;
+  }
+  window._liveCommentCursor = null;
+}
+
+function tutupOverlayReplay(){
+  hentikanPollingKomentarLive();
+  if(window._replayHls){
+    try{ window._replayHls.destroy(); }catch(e){}
+    window._replayHls = null;
+  }
+  const vid = document.getElementById("replay-overlay-video");
+  if(vid){
+    try{
+      vid.pause();
+      vid.removeAttribute("src");
+      vid.load();
+    }catch(e){}
+  }
+  const overlay = document.getElementById("replay-overlay");
+  if(overlay) overlay.remove();
+}
+
+/* === YOUTUBE (GRID 2 KOLOM) === */
+async function muatYouTube(){
+  const listEl = document.getElementById("list");
+  listEl.innerHTML = renderLoading("Memuat video YouTube...", "grid2", 6);
+  try{
+    const data = await ambilJSON("/jkt48_youtube");
+    const videos = ambilArray(data, "jkt48_youtube");
+    if(!videos.length){
+      listEl.innerHTML = `<div class="card"><p style="color:var(--text-muted);margin:0;">Belum ada video YouTube.</p></div>`;
+      return;
+    }
+    window._ytVideos = videos;
+    const ph = "https://placehold.co/400x250/1c1c28/ff6b9d?text=YouTube";
+    listEl.innerHTML = `<div class="grid-2">` + videos.map((v, idx) => {
+      const thumb = (v.thumbnails && (v.thumbnails.high?.url || v.thumbnails.medium?.url || v.thumbnails.default?.url || v.thumbnails.url))
+        || (typeof v.thumbnails === "string" ? v.thumbnails : "");
+      const title = v.title || "Video YouTube";
+      const channel = v.channelTitle || "JKT48";
+      const tgl = v.date ? tanggal(v.date) : "";
+      return `<div class="media-card" onclick="putarYouTube(${idx})">
+        <div class="media-thumb-wrap">
+          <img src="${thumb || ph}" alt="${title}" onerror="this.src='${ph}'">
+        </div>
+        <div class="media-card-body">
+          <div class="media-card-title">${title}</div>
+          <div class="media-card-meta">${channel}${tgl ? " • " + tgl : ""}</div>
+        </div>
+      </div>`;
+    }).join("") + `</div>`;
+  }catch(e){
+    listEl.innerHTML = `<div class="card"><p style="color:#fca5a5;margin:0 0 10px;">Gagal memuat YouTube: ${e.message || e}</p><button style="width:auto;" onclick="muatYouTube()">Coba Lagi</button></div>`;
+  }
+}
+
+function tutupOverlayYouTube(){
+  if(window._ytHls){
+    try{ window._ytHls.destroy(); }catch(e){}
+    window._ytHls = null;
+  }
+  const vid = document.getElementById("yt-overlay-video");
+  if(vid){
+    try{
+      vid.pause();
+      vid.removeAttribute("src");
+      vid.load();
+    }catch(e){}
+  }
+  const overlay = document.getElementById("yt-overlay");
+  if(overlay) overlay.remove();
+}
+
+function ambilYouTubeVideoId(item){
+  if(!item) return "";
+  if(typeof item.url === "string" && item.url.trim()){
+    try{
+      const u = new URL(item.url.trim());
+      const v = u.searchParams.get("v");
+      if(v) return v;
+    }catch(e){
+      const m = item.url.match(/[?&]v=([^&#]+)/);
+      if(m && m[1]) return m[1];
+    }
+  }
+  return item.id ? String(item.id) : "";
+}
+
+function putarYouTubeIframe(contentEl, item){
+  if(!contentEl) return;
+  const videoId = ambilYouTubeVideoId(item);
+  if(!videoId){
+    contentEl.innerHTML = `<div style="color:#fca5a5;">ID video YouTube tidak tersedia.</div>`;
+    return;
+  }
+  contentEl.innerHTML = `<iframe
+    src="https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    allowfullscreen></iframe>`;
+}
+
+async function putarYouTube(idx){
+  const item = (window._ytVideos || [])[idx];
+  if(!item || !item.id) return;
+
+  tutupOverlayYouTube();
+
+  const overlay = document.createElement("div");
+  overlay.id = "yt-overlay";
+  overlay.className = "mv-overlay";
+  overlay.innerHTML = `
+    <button class="mv-overlay-close" onclick="tutupOverlayYouTube()" aria-label="Tutup">✕</button>
+    <div id="yt-overlay-content" class="mv-overlay-inner" style="display:flex;align-items:center;justify-content:center;color:#fff;padding:16px;text-align:center;">
+      Memuat video...
+    </div>
+  `;
+  document.body.appendChild(overlay);
+
+  const contentEl = document.getElementById("yt-overlay-content");
+  try{
+    const data = await ambilJSON(`/jkt48_youtube/${encodeURIComponent(item.id)}`);
+    const m3u8Url = data.playback && data.playback.url ? data.playback.url : "";
+    if(!m3u8Url) throw new Error("URL playback tidak tersedia.");
+
+    contentEl.innerHTML = `<video id="yt-overlay-video" controls autoplay playsinline style="width:100%;height:100%;"></video>`;
+    const vid = document.getElementById("yt-overlay-video");
+
+    if(vid.canPlayType("application/vnd.apple.mpegurl")){
+      vid.src = m3u8Url;
+    } else if(window.Hls && Hls.isSupported()){
+      const hls = new Hls();
+      window._ytHls = hls;
+      hls.loadSource(m3u8Url);
+      hls.attachMedia(vid);
+      hls.on(Hls.Events.ERROR, function(event, errData){
+        if(errData && errData.fatal){
+          try{ hls.destroy(); }catch(err){}
+          window._ytHls = null;
+          putarYouTubeIframe(contentEl, item);
+        }
+      });
+    } else {
+      vid.src = m3u8Url;
+    }
+  }catch(e){
+    putarYouTubeIframe(contentEl, item);
+  }
+}
+
+/* === KOMENTAR & LINK LIVE === */
+function getEndpointKomentarLive(item){
+  if(!item || typeof item !== "object") return null;
+  const tipe = String(item.type || "").toLowerCase();
+  if(tipe === "idn" || item._sourceEndpoint === "idn_lives"){
+    let dataId = "";
+    if(item.notification_data_id !== undefined && item.notification_data_id !== null && String(item.notification_data_id).trim() !== ""){
+      dataId = String(item.notification_data_id).trim();
+    } else if(item.chat_room_id !== undefined && item.chat_room_id !== null && String(item.chat_room_id).trim() !== ""){
+      dataId = String(item.chat_room_id).trim();
+    } else if(item.room_id !== undefined && item.room_id !== null && String(item.room_id).trim() !== ""){
+      dataId = `idn-${String(item.room_id).trim()}`;
+    }
+    if(dataId) return { path: `/idn-comments/${encodeURIComponent(dataId)}` };
+    return null;
+  }
+
+  const roomId = item.room_id !== undefined && item.room_id !== null && String(item.room_id).trim() !== ""
+    ? String(item.room_id).trim()
+    : "";
+  if(roomId) return { path: `/showroom-comments/${encodeURIComponent(roomId)}` };
+  return null;
+}
+
+function renderDaftarKomentarLive(listEl, errEl, comments){
+  if(!listEl) return;
+  const arr = Array.isArray(comments) ? comments : [];
+  if(!arr.length) return;
+  const frag = document.createDocumentFragment();
+  arr.forEach(c => {
+    if(!c || typeof c !== "object") return;
+    const userObj = c.user && typeof c.user === "object" ? c.user : c;
+    const avatarUrl = (userObj && (userObj.avatar_url || userObj.avatar || userObj.img)) || c.avatar_url || "";
+    const userName = (userObj && (userObj.name || userObj.username)) || c.user_name || c.name || "User";
+    const commentText = c.comment !== undefined ? c.comment : (c.message !== undefined ? c.message : (c.text !== undefined ? c.text : ""));
+    const row = document.createElement("div");
+    row.className = "live-comment-item";
+    if(typeof avatarUrl === "string" && avatarUrl.trim()){
+      const img = document.createElement("img");
+      img.className = "live-comment-avatar";
+      img.src = avatarUrl.trim();
+      img.onerror = function(){ this.remove(); };
+      row.appendChild(img);
+    }
+    const body = document.createElement("div");
+    body.innerHTML = `<span class="live-comment-user"></span><span class="live-comment-text"></span>`;
+    body.children[0].textContent = String(userName);
+    body.children[1].textContent = String(commentText);
+    row.appendChild(body);
+    frag.appendChild(row);
+  });
+  listEl.appendChild(frag);
+  if(errEl) errEl.textContent = "";
+}
+
+function mulaiPollingKomentarLive(item, panelEl){
+  hentikanPollingKomentarLive();
+  if(!panelEl) return;
+  const endpoint = getEndpointKomentarLive(item);
+  if(!endpoint){
+    panelEl.innerHTML = `<div class="live-comment-error">Komentar tidak tersedia untuk live ini.</div>`;
+    return;
+  }
+  panelEl.innerHTML = `<div id="live-comment-status" class="live-comment-status">Memuat komentar...</div><div id="live-comment-list"></div><div id="live-comment-error" class="live-comment-error"></div>`;
+  const statusEl = document.getElementById("live-comment-status");
+  const listEl = document.getElementById("live-comment-list");
+  const errEl = document.getElementById("live-comment-error");
+  window._liveCommentCursor = null;
+  let isFetching = false;
+
+  async function ambilKomentar(isInitial){
+    if(isFetching) return;
+    isFetching = true;
+    try{
+      let path = endpoint.path;
+      if(!isInitial && window._liveCommentCursor !== null && window._liveCommentCursor !== undefined && String(window._liveCommentCursor) !== ""){
+        path += `?after=${encodeURIComponent(String(window._liveCommentCursor))}`;
+      }
+      const data = await ambilJSON(path);
+      if(statusEl) statusEl.remove();
+      const comments = Array.isArray(data.comments) ? data.comments : (Array.isArray(data.data && data.data.comments) ? data.data.comments : ambilArray(data, "comments"));
+      if(data.cursor !== undefined && data.cursor !== null) window._liveCommentCursor = data.cursor;
+      else if(data.next_cursor !== undefined && data.next_cursor !== null) window._liveCommentCursor = data.next_cursor;
+      renderDaftarKomentarLive(listEl, errEl, comments);
+    }catch(err){
+      if(statusEl) statusEl.remove();
+      if(errEl) errEl.textContent = "Komentar error: " + (err && err.message ? err.message : err);
+    }finally{
+      isFetching = false;
+    }
+  }
+  ambilKomentar(true);
+  window._liveCommentTimer = setInterval(() => ambilKomentar(false), 3000);
+}
+
+function cariStreamLiveItem(item){
+  if(!item || typeof item !== "object") return "";
+  if(Array.isArray(item.streaming_url_list) && item.streaming_url_list.length){
+    const first = item.streaming_url_list[0];
+    if(typeof first === "string" && first.trim()) return first.trim();
+    if(first && typeof first === "object"){
+      const u = String(first.url || first.src || "").trim();
+      if(u) return u;
+    }
+  }
+  const candidates = [item.stream_url, item.playback_url, item.hls_url, item.m3u8, item.playback && item.playback.stream_url, item.url];
+  for(const c of candidates){
+    if(typeof c === "string" && c.trim()){
+      const trimmed = c.trim();
+      if(trimmed.includes(".m3u8") || c === item.stream_url || c === item.playback_url || c === item.hls_url || c === item.m3u8 || c === (item.playback && item.playback.stream_url)){
+        return trimmed;
+      }
+    }
+  }
+  return "";
+}
+
+function cariLinkAsliLiveItem(item){
+  return getExternalLiveInfo(item).url;
+}
+
+function bersihkanUsernameIdn(val){
+  if(val === null || val === undefined) return "";
+  let s = String(val).trim();
+  if(!s) return "";
+  const idxIdn = s.toLowerCase().indexOf("idn.app/");
+  if(idxIdn >= 0) s = s.slice(idxIdn + "idn.app/".length).split(/[/?#]/)[0];
+  return s.replace(/^@+/, "").replace(/^\/+|\/+$/g, "");
+}
+
+function cariUsernameDariObjekMember(m){
+  if(!m || typeof m !== "object") return { username: "", field: "" };
+  for(const f of ["idn_username", "username", "idn"]){
+    if(typeof m[f] === "string" && m[f].trim()){
+      const clean = bersihkanUsernameIdn(m[f]);
+      if(clean) return { username: clean, field: f };
+    }
+  }
+  return { username: "", field: "" };
+}
+
+function getExternalLiveInfo(item){
+  if(!item || typeof item !== "object") return { url: "", field: "", label: "IDN", memberDebug: "" };
+  const tipeRaw = String(item.type || item.platform || (item.slug ? "idn" : "showroom")).toLowerCase();
+  const isIdn = tipeRaw.includes("idn");
+  const label = isIdn ? "IDN" : "Showroom";
+
+  if(isIdn){
+    const slugRaw = typeof item.slug === "string" ? item.slug.trim().replace(/^\/+|\/+$/g, "") : "";
+    const namaLive = String(item.name || item.member_name || (item.member && item.member.name) || "").trim();
+    let username = "";
+    for(const val of [item.user && item.user.username, item.creator && item.creator.username, item.username, item.user_username, item.member && item.member.username]){
+      if(typeof val === "string" && val.trim()){
+        username = bersihkanUsernameIdn(val);
+        if(username) break;
+      }
+    }
+    if(!username && namaLive){
+      const kataPertama = namaLive.split(/\s+/)[0].replace(/[^a-zA-Z0-9_]/g, "").toLowerCase();
+      if(kataPertama) username = `jkt48_${kataPertama}`;
+    }
+    if(username && slugRaw){
+      return { url: `https://www.idn.app/${encodeURIComponent(username)}/live/${encodeURIComponent(slugRaw)}`, field: "idn", label, memberDebug: "" };
+    }
+  }
+
+  for(const key of ["url", "link", "live_url", "idn_url", "slug", "username"]){
+    const raw = item[key];
+    if(typeof raw !== "string") continue;
+    const val = raw.trim();
+    if(!val) continue;
+    if(key === "slug" || key === "username"){
+      const clean = val.replace(/^\/+|\/+$/g, "");
+      return {
+        url: isIdn ? `https://www.idn.app/${encodeURIComponent(clean)}/live` : `https://www.showroom-live.com/r/${encodeURIComponent(clean)}`,
+        field: key,
+        label,
+        memberDebug: ""
+      };
+    }
+    if(/^https?:\/\//i.test(val)) return { url: val, field: key, label, memberDebug: "" };
+  }
+  return { url: "", field: "", label, memberDebug: "" };
+}
+
+function tontonLiveItem(idx){
+  const list = window._nowLiveItems || [];
+  const item = list[idx];
+  if(!item) return;
+  const streamUrl = cariStreamLiveItem(item);
+  if(streamUrl){
+    putarHlsDiOverlay(streamUrl, false, item);
+    return;
+  }
+  const linkAsli = cariLinkAsliLiveItem(item);
+  if(linkAsli) window.open(linkAsli, "_blank", "noopener");
+}
+
+function tutupLiveInlinePlayer(){
+  if(window._liveInlineHls){
+    try{ window._liveInlineHls.destroy(); }catch(e){}
+    window._liveInlineHls = null;
+  }
+  const playerEl = document.getElementById("player");
+  if(playerEl) playerEl.innerHTML = "";
+}
+
+function bukaOverlayReplay(idx){
+  const list = window._liveRecents || window._recentItems || [];
+  const item = list[idx];
+  if(!item) return;
+  putarReplayDariObjek(item);
+}
+
+/* === TIKTOK (GRID 2 KOLOM) === */
+function adaNilai(val){
+  return val !== null && val !== undefined && String(val).trim() !== "";
+}
+
+function tutupOverlayTikTok(){
+  const vid = document.getElementById("tt-overlay-video");
+  if(vid){
+    try{ vid.pause(); vid.removeAttribute("src"); vid.load(); }catch(e){}
+  }
+  const iframe = document.getElementById("tt-overlay-iframe");
+  if(iframe) iframe.src = "";
+  const overlay = document.getElementById("tt-overlay");
+  if(overlay) overlay.remove();
+}
+
+function ekstrakTikTokVideoId(url){
+  if(!url) return "";
+  const m = String(url).match(/\/video\/(\d+)/);
+  return m && m[1] ? m[1] : "";
+}
+
+function bukaModalTikTok(idx){
+  const p = (window._ttPosts || [])[idx];
+  if(!p) return;
+  tutupOverlayTikTok();
+
+  const media = p.media && typeof p.media === "object" ? p.media : {};
+  const videoObj = media.video && typeof media.video === "object" ? media.video : null;
+  const videoReadyUrl = (videoObj && videoObj.status === "ready" && adaNilai(videoObj.url)) ? String(videoObj.url) : "";
+  const postUrl = adaNilai(p.url) ? String(p.url) : "";
+  const videoId = ekstrakTikTokVideoId(postUrl) || (adaNilai(p.id) ? String(p.id) : "");
+
+  let innerHtml = "";
+  if(videoReadyUrl){
+    innerHtml = `<video id="tt-overlay-video" src="${videoReadyUrl}" controls autoplay playsinline style="width:100%;height:100%;background:#000;"></video>`;
+  } else if(videoId){
+    innerHtml = `<iframe id="tt-overlay-iframe" src="https://www.tiktok.com/embed/v2/${encodeURIComponent(videoId)}?autoplay=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+  } else {
+    innerHtml = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--text-muted);padding:16px;">Video tidak dapat diputar di dalam modal.</div>`;
+  }
+
+  const overlay = document.createElement("div");
+  overlay.id = "tt-overlay";
+  overlay.className = "mv-overlay";
+  overlay.innerHTML = `
+    <button class="mv-overlay-close" onclick="tutupOverlayTikTok()" aria-label="Tutup">✕</button>
+    <div class="mv-overlay-inner" style="max-width:420px;aspect-ratio:9/16;max-height:78vh;">${innerHtml}</div>
+    ${postUrl ? `<a href="${postUrl}" target="_blank" rel="noopener noreferrer" style="padding:7px 14px;border-radius:999px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.22);color:#fff;font-size:0.8rem;text-decoration:none;">Buka di TikTok</a>` : ""}
+  `;
+  document.body.appendChild(overlay);
+}
+
+function renderKartuTikTok(posts){
+  if(!posts.length){
+    return `<div class="card"><p style="color:var(--text-muted);margin:0;">Tidak ada posting TikTok.</p></div>`;
+  }
+  const ph = "https://placehold.co/320x480/1c1c28/ff6b9d?text=TikTok";
+  return `<div class="grid-2">` + posts.map((p, idx) => {
+    const memberName = (p.member && p.member.name) ? String(p.member.name) : "";
+    const text = adaNilai(p.text) ? String(p.text) : "";
+    const thumbUrl = (p.media && p.media.thumbnail && adaNilai(p.media.thumbnail.url)) ? String(p.media.thumbnail.url) : "";
+    const viewsDisplay = (p.metrics && adaNilai(p.metrics.views_display)) ? String(p.metrics.views_display) : "";
+    const createdAt = adaNilai(p.created_at) ? tanggal(p.created_at) : "";
+    return `<div class="media-card" onclick="bukaModalTikTok(${idx})">
+      <div class="media-thumb-wrap portrait">
+        <img src="${thumbUrl || ph}" alt="${memberName || "TikTok"}" onerror="this.src='${ph}'">
+        ${viewsDisplay ? `<span class="media-label">▶ ${viewsDisplay}</span>` : ""}
+      </div>
+      <div class="media-card-body">
+        <div class="media-card-title">${memberName || text || "TikTok"}</div>
+        ${(memberName && text) ? `<div class="media-card-meta">${text}</div>` : (createdAt ? `<div class="media-card-meta">${createdAt}</div>` : "")}
+      </div>
+    </div>`;
+  }).join("") + `</div>`;
+}
+
+function renderDaftarTikTok(){
+  const container = document.getElementById("tt-feed-container");
+  if(!container) return;
+  const posts = window._ttPosts || [];
+  const nextCursor = window._ttNextCursor;
+  const loadMoreHtml = adaNilai(nextCursor)
+    ? `<div style="display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:14px;">
+        <button id="btn-muat-lagi-tiktok" class="aktif" onclick="muatLebihTikTok()">Muat Lagi</button>
+        <small id="tt-load-more-error" style="color:#fca5a5;"></small>
+      </div>`
+    : "";
+  container.innerHTML = renderKartuTikTok(posts) + loadMoreHtml;
+}
+
+async function muatMembersTikTok(){
+  const barEl = document.getElementById("tt-members-bar");
+  if(!barEl) return;
+  try{
+    const data = await ambilJSONTikTok("/tiktok/members");
+    const members = ambilArray(data, "members");
+    window._ttMembers = members;
+    const allBtn = `<button class="${!window._ttSelectedMemberIdx ? 'aktif' : ''}" onclick="pilihMemberTikTok(-1, this)">Semua</button>`;
+    const btns = members.map((m, i) => {
+      const nama = m.name || m.member_name || m.stage_name || "Member";
+      const active = window._ttSelectedMemberIdx === i ? "aktif" : "";
+      return `<button class="${active}" onclick="pilihMemberTikTok(${i}, this)">${nama}</button>`;
+    }).join("");
+    barEl.innerHTML = allBtn + btns;
+  }catch(e){
+    barEl.innerHTML = `<small style="color:var(--text-muted);">Filter member tidak tersedia.</small>`;
+  }
+}
+
+function pilihMemberTikTok(idx, tombol){
+  window._ttSelectedMemberIdx = idx >= 0 ? idx : null;
+  document.querySelectorAll("#tt-members-bar button").forEach(b => b.classList.remove("aktif"));
+  if(tombol) tombol.classList.add("aktif");
+  if(idx < 0){ muatTikTok(); return; }
+  const m = (window._ttMembers || [])[idx];
+  if(!m) return;
+  const uname = m.username || m.tiktok_username || "";
+  const nama = m.name || m.member_name || m.stage_name || "";
+  const query = adaNilai(uname) ? String(uname).replace(/^@+/, "") : String(nama);
+  const inputEl = document.getElementById("tt-search-input");
+  if(inputEl) inputEl.value = query;
+  cariTikTok(query);
+}
+
+async function cariTikTok(qVal){
+  const q = (qVal !== undefined ? String(qVal) : (document.getElementById("tt-search-input")?.value || "")).trim();
+  if(!q || q.length < 1 || q.length > 200){ muatTikTok(); return; }
+  window._ttMode = "search";
+  window._ttQuery = q;
+  window._ttNextCursor = null;
+  const container = document.getElementById("tt-feed-container");
+  if(container) container.innerHTML = renderLoading("Mencari posting TikTok...", "grid2", 4);
+  try{
+    const data = await ambilJSONTikTok(`/tiktok/search?q=${encodeURIComponent(q)}&limit=25`);
+    window._ttPosts = ambilArray(data, "posts");
+    window._ttNextCursor = data.next_cursor || null;
+    renderDaftarTikTok();
+  }catch(e){
+    if(container){
+      container.innerHTML = `<div class="card"><p style="color:#fca5a5;margin:0 0 10px;">Gagal mencari TikTok: ${e.message || e}</p><button style="width:auto;" onclick="cariTikTok(${JSON.stringify(q)})">Coba Lagi</button></div>`;
+    }
+  }
+}
+
+async function muatLebihTikTok(){
+  const cursor = window._ttNextCursor;
+  if(!adaNilai(cursor)) return;
+  const btn = document.getElementById("btn-muat-lagi-tiktok");
+  if(btn){ btn.disabled = true; btn.textContent = "Memuat..."; }
+  const mode = window._ttMode || "posts";
+  const q = window._ttQuery || "";
+  const path = mode === "search" && q
+    ? `/tiktok/search?q=${encodeURIComponent(q)}&limit=25&before=${encodeURIComponent(cursor)}`
+    : `/tiktok/posts?limit=25&before=${encodeURIComponent(cursor)}`;
+  try{
+    const data = await ambilJSONTikTok(path);
+    const morePosts = ambilArray(data, "posts");
+    window._ttPosts = (window._ttPosts || []).concat(morePosts);
+    window._ttNextCursor = data.next_cursor || null;
+    renderDaftarTikTok();
+  }catch(e){
+    if(btn){ btn.disabled = false; btn.textContent = "Muat Lagi"; }
+    const errEl = document.getElementById("tt-load-more-error");
+    if(errEl) errEl.textContent = "Gagal memuat lagi: " + (e.message || e);
+  }
+}
+
+async function muatTikTok(){
+  window._ttMode = "posts";
+  window._ttQuery = "";
+  window._ttSelectedMemberIdx = null;
+  window._ttNextCursor = null;
+  window._ttPosts = [];
+  document.getElementById("list").innerHTML = `
+    <div class="tiktok-toolbar">
+      <div class="tiktok-search-row">
+        <input id="tt-search-input" class="tiktok-search-input" type="text" maxlength="200" placeholder="Cari posting atau member TikTok..." onkeydown="if(event.key==='Enter') cariTikTok()">
+        <button class="aktif" onclick="cariTikTok()">Cari</button>
+        <button onclick="muatTikTok()">Reset</button>
+      </div>
+      <div id="tt-members-bar" class="tiktok-members-bar">
+        <small style="color:var(--text-muted);">Memuat filter member...</small>
+      </div>
+    </div>
+    <div id="tt-feed-container">${renderLoading("Memuat posting TikTok...", "grid2", 6)}</div>
+  `;
+  muatMembersTikTok();
+  const container = document.getElementById("tt-feed-container");
+  try{
+    const data = await ambilJSONTikTok("/tiktok/posts?limit=25");
+    window._ttPosts = ambilArray(data, "posts");
+    window._ttNextCursor = data.next_cursor || null;
+    renderDaftarTikTok();
+  }catch(e){
+    if(container){
+      container.innerHTML = `<div class="card"><p style="color:#fca5a5;margin:0 0 10px;">Gagal memuat TikTok: ${e.message || e}</p><button style="width:auto;" onclick="muatTikTok()">Coba Lagi</button></div>`;
+    }
+  }
+}
+  </script>
+</body>
+</html>
